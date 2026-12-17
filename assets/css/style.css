@@ -3888,7 +3888,7 @@ h4 {
   }
 
   .team-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 
@@ -5734,4 +5734,17 @@ h4 {
     padding: 8px 12px;
     font-size: 0.88rem;
   }
+
+  .team-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .team-card__body > .team-card__name {
+    font-size: 0.86rem;
+  }
+}
+
+/* Keep each team member name (incl. academic title) on a single line */
+.team-card__body > .team-card__name {
+  white-space: nowrap;
 }
