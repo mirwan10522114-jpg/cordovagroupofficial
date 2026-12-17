@@ -4,6 +4,8 @@
 /assets/img/ebook/*
 !/assets/img/ebook/fasilitas12/
 !/assets/img/ebook/pages/
+/assets/img/feed-ig/
+/data/feed-ig.json
 
 # Salinan aset di dist/ dibuat otomatis oleh buildCommand Vercel (hindari duplikasi di Git).
 # File dist/index.html, dist/dokumentasi.html, dist/robots.txt, dan dist/sitemap.xml

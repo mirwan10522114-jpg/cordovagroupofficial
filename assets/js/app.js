@@ -698,10 +698,8 @@
   let ebookLoadSeq = 0;
   const ebookPreloaded = new Set();
 
-  const feedModal = document.getElementById('feed-modal');
-
   function hasAnyOverlayOpen() {
-    return [ebookModal, feedModal, lightbox, programModal, drawer].some(
+    return [ebookModal, lightbox, programModal, drawer].some(
       (el) => el && el.getAttribute('aria-hidden') === 'false'
     );
   }
@@ -913,12 +911,12 @@
     if (ebookCloseBtn) ebookCloseBtn.focus();
   }
 
-  function closeEbookModal(restoreFocus = true) {
+  function closeEbookModal() {
     if (!ebookModal) return;
     setEbookZoom(false);
     ebookModal.setAttribute('aria-hidden', 'true');
     if (!hasAnyOverlayOpen()) document.body.style.overflow = '';
-    if (restoreFocus && lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
   }
 
   function selectEbookPeek(idx) {
@@ -1022,356 +1020,20 @@
   }
 
   /* ------------------------------------------------------------------------
-     6c. Instagram Feed 3x3 Continuation Preview & Lightbox Modal
-     ------------------------------------------------------------------------ */
-  const feedData = APP_DATA.feedIg || {};
-  const feedSlides = Array.isArray(feedData.slides) ? feedData.slides : [];
-  const feedFilterBtns = Array.from(document.querySelectorAll('[data-feed-filter]'));
-  const feedIndexItems = Array.from(document.querySelectorAll('#feed-index-list li[data-feed-group]'));
-  const feedFilterEmpty = document.getElementById('feed-filter-empty');
-  const feedPuzzleGrid = document.getElementById('feed-puzzle-grid');
-  const feedGridTiles = Array.from(document.querySelectorAll('#feed-puzzle-grid .feed-tile'));
-  const feedModeSeamless = document.getElementById('feed-mode-seamless');
-  const feedModeSeam = document.getElementById('feed-mode-seam');
-
-  const feedCloseBtn = document.getElementById('feed-modal-close');
-  const feedCounter = document.getElementById('feed-counter');
-  const feedSectionLabel = document.getElementById('feed-section-label');
-  const feedModalTitle = document.getElementById('feed-modal-title');
-  const feedStage = document.getElementById('feed-stage');
-  const feedCanvas = document.getElementById('feed-canvas');
-  const feedReaderImg = document.getElementById('feed-reader-img');
-  const feedLoading = document.getElementById('feed-loading');
-  const feedLoadingText = document.getElementById('feed-loading-text');
-  const feedError = document.getElementById('feed-error');
-  const feedErrorText = document.getElementById('feed-error-text');
-  const feedErrorDl = document.getElementById('feed-error-dl');
-  const feedEmpty = document.getElementById('feed-empty');
-  const feedRetryBtn = document.getElementById('feed-retry-btn');
-  const feedZoomBtn = document.getElementById('feed-zoom-toggle');
-  const feedZoomLabel = document.getElementById('feed-zoom-label');
-  const feedDownloadBtn = document.getElementById('feed-download-btn');
-  const feedInfoGroup = document.getElementById('feed-info-group');
-  const feedInfoSummary = document.getElementById('feed-info-summary');
-  const feedInfoCaption = document.getElementById('feed-info-caption');
-  const feedCopyBtn = document.getElementById('feed-copy-caption');
-  const feedCopyStatus = document.getElementById('feed-copy-status');
-  const feedMiniTiles = Array.from(document.querySelectorAll('#feed-mini-grid [data-feed-go]'));
-  const feedPrevBtn = document.getElementById('feed-prev');
-  const feedNextBtn = document.getElementById('feed-next');
-  const feedSelect = document.getElementById('feed-slide-select');
-
-  let feedIdx = 0;
-  let feedZoomed = false;
-  let feedLoadSeq = 0;
-  let feedLastTrigger = null;
-
-  function applyFeedFilter(group) {
-    feedFilterBtns.forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-feed-filter') === group));
-    });
-    let visibleCount = 0;
-    feedIndexItems.forEach((li) => {
-      const match = group === 'all' || li.getAttribute('data-feed-group') === group;
-      li.hidden = !match;
-      if (match) visibleCount += 1;
-    });
-    if (feedFilterEmpty) feedFilterEmpty.hidden = visibleCount > 0;
-    feedGridTiles.forEach((tile) => {
-      const match = group === 'all' || tile.getAttribute('data-feed-group') === group;
-      tile.classList.toggle('is-dimmed', !match);
-    });
-  }
-
-  feedFilterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyFeedFilter(btn.getAttribute('data-feed-filter') || 'all');
-    });
-  });
-
-  if (feedModeSeamless && feedModeSeam && feedPuzzleGrid) {
-    feedModeSeamless.addEventListener('click', () => {
-      feedPuzzleGrid.classList.remove('has-seam');
-      feedModeSeamless.setAttribute('aria-pressed', 'true');
-      feedModeSeam.setAttribute('aria-pressed', 'false');
-    });
-    feedModeSeam.addEventListener('click', () => {
-      feedPuzzleGrid.classList.add('has-seam');
-      feedModeSeamless.setAttribute('aria-pressed', 'false');
-      feedModeSeam.setAttribute('aria-pressed', 'true');
-    });
-  }
-
-  function setFeedZoom(nextZoom) {
-    feedZoomed = Boolean(nextZoom);
-    if (feedStage) {
-      feedStage.classList.toggle('is-zoomed', feedZoomed);
-      feedStage.scrollTop = 0;
-      feedStage.scrollLeft = 0;
-    }
-    if (feedZoomBtn) {
-      feedZoomBtn.setAttribute('aria-pressed', String(feedZoomed));
-      feedZoomBtn.setAttribute(
-        'aria-label',
-        feedZoomed ? 'Kembalikan ukuran normal slide Feed Instagram' : 'Perbesar slide Feed Instagram'
-      );
-    }
-    if (feedZoomLabel) feedZoomLabel.textContent = feedZoomed ? 'Normal' : 'Perbesar';
-  }
-
-  function renderFeedSlide(index, isRetry) {
-    if (!feedSlides.length) {
-      if (feedEmpty) feedEmpty.hidden = false;
-      if (feedLoading) feedLoading.hidden = true;
-      if (feedError) feedError.hidden = true;
-      if (feedCanvas) feedCanvas.hidden = true;
-      return;
-    }
-
-    feedIdx = Math.max(0, Math.min(feedSlides.length - 1, Number(index) || 0));
-    const slide = feedSlides[feedIdx];
-    const total = feedSlides.length;
-
-    if (feedEmpty) feedEmpty.hidden = true;
-    if (feedCanvas) feedCanvas.hidden = false;
-    if (feedCounter) feedCounter.textContent = `Slide ${feedIdx + 1} / ${total}`;
-    if (feedSectionLabel) feedSectionLabel.textContent = `${slide.tone || ''} · ${slide.ebook_ref || ''}`;
-    if (feedModalTitle) feedModalTitle.textContent = slide.title || `Slide ${slide.number}`;
-    if (feedInfoGroup) feedInfoGroup.textContent = slide.group_label || '';
-    if (feedInfoSummary) feedInfoSummary.textContent = slide.summary || '';
-    if (feedInfoCaption) feedInfoCaption.textContent = slide.caption || '';
-    if (feedCopyStatus) feedCopyStatus.textContent = '';
-    if (feedSelect) feedSelect.value = String(feedIdx);
-    if (feedPrevBtn) feedPrevBtn.disabled = feedIdx === 0;
-    if (feedNextBtn) feedNextBtn.disabled = feedIdx === total - 1;
-    if (feedDownloadBtn) {
-      feedDownloadBtn.setAttribute('href', slide.image);
-      feedDownloadBtn.setAttribute('download', slide.filename || `Cordova-Feed-IG-${slide.number}.jpg`);
-    }
-    if (feedErrorDl) {
-      feedErrorDl.setAttribute('href', slide.image);
-      feedErrorDl.setAttribute('download', slide.filename || `Cordova-Feed-IG-${slide.number}.jpg`);
-    }
-
-    feedMiniTiles.forEach((btn) => {
-      if (Number(btn.getAttribute('data-feed-go')) === feedIdx) {
-        btn.setAttribute('aria-current', 'true');
-      } else {
-        btn.removeAttribute('aria-current');
-      }
-    });
-
-    if (!feedReaderImg) return;
-    const targetSrc = isRetry
-      ? `${slide.image}${slide.image.includes('?') ? '&' : '?'}retry=${Date.now()}`
-      : slide.image;
-    const seq = ++feedLoadSeq;
-
-    feedReaderImg.alt = `Slide ${slide.number} Feed IG Cordova Group: ${slide.title || ''}`;
-
-    const finishLoad = () => {
-      if (seq !== feedLoadSeq) return;
-      if (feedStage) {
-        feedStage.classList.remove('is-loading');
-        feedStage.scrollTop = 0;
-        feedStage.scrollLeft = 0;
-      }
-      if (feedLoading) feedLoading.hidden = true;
-      if (feedError) feedError.hidden = true;
-    };
-
-    const failLoad = () => {
-      if (seq !== feedLoadSeq) return;
-      if (feedStage) feedStage.classList.remove('is-loading');
-      if (feedLoading) feedLoading.hidden = true;
-      if (feedErrorText) {
-        feedErrorText.textContent = `Slide ${slide.number} (${slide.title || 'Feed IG'}) gagal dimuat. Periksa koneksi Anda lalu coba lagi.`;
-      }
-      if (feedError) feedError.hidden = false;
-    };
-
-    const currentAttr = feedReaderImg.getAttribute('src') || '';
-    if (!isRetry && currentAttr === targetSrc && feedReaderImg.complete && feedReaderImg.naturalWidth > 0) {
-      finishLoad();
-      return;
-    }
-
-    if (feedError) feedError.hidden = true;
-    if (feedLoadingText) feedLoadingText.textContent = `Memuat slide ${feedIdx + 1} dari ${total}...`;
-    if (feedLoading) feedLoading.hidden = false;
-    if (feedStage) feedStage.classList.add('is-loading');
-
-    feedReaderImg.onload = finishLoad;
-    feedReaderImg.onerror = failLoad;
-    feedReaderImg.setAttribute('src', targetSrc);
-
-    if (feedReaderImg.complete && feedReaderImg.naturalWidth > 0) finishLoad();
-  }
-
-  function openFeedModal(slideIndex, triggerEl) {
-    if (!feedModal) return;
-    feedLastTrigger = triggerEl || document.activeElement;
-    setFeedZoom(false);
-    feedModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    renderFeedSlide(slideIndex, false);
-    if (feedCloseBtn) feedCloseBtn.focus();
-  }
-
-  function closeFeedModal(restoreFocus = true) {
-    if (!feedModal) return;
-    setFeedZoom(false);
-    feedModal.setAttribute('aria-hidden', 'true');
-    if (!hasAnyOverlayOpen()) document.body.style.overflow = '';
-    if (restoreFocus && feedLastTrigger && typeof feedLastTrigger.focus === 'function') {
-      feedLastTrigger.focus();
-    }
-  }
-
-  document.querySelectorAll('[data-open-feed-slide]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      openFeedModal(Number(trigger.getAttribute('data-open-feed-slide') || 0), trigger);
-    });
-  });
-
-  document.querySelectorAll('[data-open-feed-from-ebook]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      const idx = Number(trigger.getAttribute('data-open-feed-from-ebook') || 0);
-      const returnTarget = document.querySelector('#feed-ig [data-open-feed-slide="0"]') || lastTriggerEl;
-      closeEbookModal(false);
-      openFeedModal(idx, returnTarget);
-    });
-  });
-
-  document.querySelectorAll('[data-open-ebook-from-feed]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      const idx = Number(trigger.getAttribute('data-open-ebook-from-feed') || 0);
-      closeFeedModal(false);
-      openEbookModal(idx, ebookOpenBtn || feedLastTrigger);
-    });
-  });
-
-  if (feedModal) {
-    if (feedCloseBtn) feedCloseBtn.addEventListener('click', () => closeFeedModal(true));
-    feedModal.addEventListener('click', (e) => {
-      if (e.target === feedModal) closeFeedModal(true);
-    });
-    if (feedPrevBtn) feedPrevBtn.addEventListener('click', () => renderFeedSlide(feedIdx - 1, false));
-    if (feedNextBtn) feedNextBtn.addEventListener('click', () => renderFeedSlide(feedIdx + 1, false));
-    if (feedRetryBtn) feedRetryBtn.addEventListener('click', () => renderFeedSlide(feedIdx, true));
-    if (feedZoomBtn) feedZoomBtn.addEventListener('click', () => setFeedZoom(!feedZoomed));
-    if (feedSelect) {
-      feedSelect.addEventListener('change', () => renderFeedSlide(Number(feedSelect.value), false));
-    }
-    feedMiniTiles.forEach((btn) => {
-      btn.addEventListener('click', () => renderFeedSlide(Number(btn.getAttribute('data-feed-go') || 0), false));
-    });
-
-    if (feedCopyBtn) {
-      feedCopyBtn.addEventListener('click', async () => {
-        const slide = feedSlides[feedIdx];
-        if (!slide || !slide.caption) return;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(slide.caption);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = slide.caption;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
-          if (feedCopyStatus) feedCopyStatus.textContent = `Caption slide ${slide.number} berhasil disalin.`;
-        } catch (err) {
-          if (feedCopyStatus) feedCopyStatus.textContent = 'Salin otomatis tidak diizinkan browser. Silakan blok teks caption lalu salin manual.';
-        }
-      });
-    }
-
-    if (feedStage) {
-      let fx = 0;
-      let fy = 0;
-      feedStage.addEventListener('touchstart', (e) => {
-        if (feedZoomed || e.touches.length !== 1) return;
-        fx = e.touches[0].clientX;
-        fy = e.touches[0].clientY;
-      }, { passive: true });
-      feedStage.addEventListener('touchend', (e) => {
-        if (feedZoomed || !fx || e.changedTouches.length !== 1) return;
-        const dx = e.changedTouches[0].clientX - fx;
-        const dy = e.changedTouches[0].clientY - fy;
-        fx = 0;
-        fy = 0;
-        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) renderFeedSlide(feedIdx + 1, false);
-          if (dx > 0) renderFeedSlide(feedIdx - 1, false);
-        }
-      }, { passive: true });
-    }
-  }
-
-  function trapFocus(container, e) {
-    const focusables = Array.from(
-      container.querySelectorAll('a[href], button:not(:disabled), select:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')
-    ).filter((el) => el.offsetParent !== null && window.getComputedStyle(el).visibility !== 'hidden');
-    if (!focusables.length) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  /* ------------------------------------------------------------------------
      7. Global Keyboard Handling (Escape closes Drawer, Program Modal, Lightbox)
      ------------------------------------------------------------------------ */
   document.addEventListener('keydown', (e) => {
     const ebookOpen = ebookModal && ebookModal.getAttribute('aria-hidden') === 'false';
-    const feedOpen = feedModal && feedModal.getAttribute('aria-hidden') === 'false';
 
     if (e.key === 'Escape') {
-      if (feedOpen) {
-        closeFeedModal(true);
-      } else if (ebookOpen) {
-        closeEbookModal(true);
+      if (ebookOpen) {
+        closeEbookModal();
       } else if (lightbox && lightbox.getAttribute('aria-hidden') === 'false') {
         closeLightbox();
       } else if (programModal && programModal.getAttribute('aria-hidden') === 'false') {
         closeProgramModal();
       } else if (drawer && drawer.getAttribute('aria-hidden') === 'false') {
         closeDrawer();
-      }
-      return;
-    }
-
-    if (feedOpen) {
-      if (e.key === 'Tab') {
-        trapFocus(feedModal, e);
-        return;
-      }
-      const tag = document.activeElement ? document.activeElement.tagName : '';
-      if (!feedZoomed && tag !== 'SELECT' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          renderFeedSlide(feedIdx + 1, false);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          renderFeedSlide(feedIdx - 1, false);
-        } else if (e.key === 'Home') {
-          e.preventDefault();
-          renderFeedSlide(0, false);
-        } else if (e.key === 'End') {
-          e.preventDefault();
-          renderFeedSlide(feedSlides.length - 1, false);
-        }
       }
       return;
     }
