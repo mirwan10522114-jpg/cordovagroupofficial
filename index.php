@@ -17,7 +17,12 @@ $clientJson = json_encode([
     'cordovaPricelist' => $cordovaPricelist,
     'journeyDays' => $journeyDays,
     'ebook' => $masterEbook,
+    'feedIg' => $feedIg,
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+$feedSlides = $feedIg['slides'] ?? [];
+$feedTotal = (int) ($feedIg['total_slides'] ?? count($feedSlides));
+$feedFirst = $feedSlides[0] ?? null;
 
 $ebookPages = $masterEbook['pages'] ?? [];
 $ebookChapters = $masterEbook['chapters'] ?? [];
@@ -115,6 +120,9 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
         <a href="#perjalanan">Perjalanan 9 Hari</a>
         <a href="dokumentasi.php">Dokumentasi (<?= $totalGalleryPhotos ?> Foto)</a>
         <a href="#ebook">Master E-Book (<?= (int) ($masterEbook['total_pages'] ?? 0) ?> Halaman)</a>
+        <?php if (!empty($feedSlides)): ?>
+        <a href="#feed-ig">Feed Instagram (<?= $feedTotal ?> Slide)</a>
+        <?php endif; ?>
         <a href="#tim">Tim Pendamping</a>
         <a href="#kontak">Alamat Kantor &amp; Konsultasi</a>
       </nav>
@@ -1093,6 +1101,140 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
               <?= svg_icon('download') ?>
               <span>Unduh PDF Lengkap (<?= h($masterEbook['pdf_size_label']) ?>)</span>
             </a>
+            <?php if (!empty($feedSlides)): ?>
+            <a class="btn ebook-btn-paper" href="#feed-ig">
+              <?= svg_icon('instagram') ?>
+              <span>Preview Feed IG (<?= $feedTotal ?> Slide)</span>
+            </a>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+    </section>
+    <?php endif; ?>
+
+    <!-- 8b. Instagram Feed 3x3 Continuation Preview -->
+    <?php if (!empty($feedIg)): ?>
+    <section class="section surface-dark feed-band" id="feed-ig" aria-labelledby="feed-ig-heading">
+      <div class="container feed-band__inner">
+        <div class="feed-dossier reveal">
+          <p class="feed-eyebrow">Pratinjau Lanjutan · <?= h($feedIg['handle'] ?? $site['instagram_handle']) ?></p>
+          <h2 id="feed-ig-heading" class="section-title">
+            Seri Feed Instagram <span class="feed-title-accent">3x3 Bersambung</span>
+          </h2>
+          <p class="section-lead">
+            Karena pratinjau e-book hanya menampilkan satu halaman per layar, sembilan slide rasio 4:5 (1080 x 1350 px) ini merangkum isi inti Master E-Book dalam grid terang-gelap dengan pita sutra emas bersambung.
+          </p>
+
+          <div class="feed-filters" role="group" aria-label="Saring topik slide Feed Instagram">
+            <button type="button" class="feed-filter-btn" data-feed-filter="all" aria-pressed="true">Semua (<?= $feedTotal ?>)</button>
+            <button type="button" class="feed-filter-btn" data-feed-filter="profil" aria-pressed="false">Profil &amp; Lokasi</button>
+            <button type="button" class="feed-filter-btn" data-feed-filter="program" aria-pressed="false">Program &amp; Layanan</button>
+            <button type="button" class="feed-filter-btn" data-feed-filter="spiritual" aria-pressed="false">Jeda Spiritual</button>
+          </div>
+
+          <ul class="feed-index" id="feed-index-list">
+            <?php foreach ($feedSlides as $sl): ?>
+              <li data-feed-group="<?= h($sl['group']) ?>">
+                <button
+                  type="button"
+                  class="feed-index-btn"
+                  data-open-feed-slide="<?= (int) $sl['index'] ?>"
+                >
+                  <span class="feed-index-btn__num"><?= h($sl['number']) ?></span>
+                  <span class="feed-index-btn__title"><?= h($sl['title']) ?></span>
+                  <span class="feed-index-btn__ref"><?= h($sl['ebook_ref']) ?></span>
+                </button>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+
+          <p class="feed-filter-empty" id="feed-filter-empty" hidden>
+            Tidak ada slide pada kategori ini. Pilih tombol Semua untuk menampilkan kembali seluruh <?= $feedTotal ?> slide.
+          </p>
+
+          <div class="feed-actions">
+            <?php if ($feedFirst): ?>
+            <button type="button" class="btn btn-primary" data-open-feed-slide="0">
+              <?= svg_icon('zoom') ?>
+              <span>Buka Preview Slide</span>
+            </button>
+            <?php endif; ?>
+            <?php if (!empty($feedIg['grid_image'])): ?>
+            <a
+              class="btn btn-ghost-light"
+              href="<?= h($feedIg['grid_image']) ?>"
+              download="<?= h($feedIg['grid_filename'] ?? 'Cordova-Group-Feed-IG-Grid-3x3.jpg') ?>"
+            >
+              <?= svg_icon('download') ?>
+              <span>Unduh Grid 3x3</span>
+            </a>
+            <?php endif; ?>
+            <a
+              class="btn btn-ghost-light"
+              href="<?= h($site['instagram_url']) ?>"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <?= svg_icon('instagram') ?>
+              <span>Buka Instagram</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="feed-stage reveal" data-delay="1">
+          <div class="feed-frame">
+            <div class="feed-frame__bar">
+              <div class="feed-frame__profile">
+                <img
+                  src="assets/img/brand/cordova-emblem.png?v=2"
+                  alt="Logo Cordova Group"
+                  width="36"
+                  height="36"
+                  loading="lazy"
+                >
+                <div>
+                  <strong><?= h(ltrim((string) ($feedIg['handle'] ?? $site['instagram_handle']), '@')) ?></strong>
+                  <span><?= $feedTotal ?> Postingan · <?= h($feedIg['ratio'] ?? '4:5 Portrait') ?></span>
+                </div>
+              </div>
+              <div class="feed-frame__mode" role="group" aria-label="Mode tampilan jarak grid">
+                <button type="button" class="feed-mode-btn" id="feed-mode-seamless" aria-pressed="true">Sambung</button>
+                <button type="button" class="feed-mode-btn" id="feed-mode-seam" aria-pressed="false">Celah IG</button>
+              </div>
+            </div>
+
+            <?php if (!empty($feedSlides)): ?>
+            <div class="feed-puzzle" id="feed-puzzle-grid">
+              <?php foreach ($feedSlides as $sl): ?>
+                <button
+                  type="button"
+                  class="feed-tile"
+                  data-open-feed-slide="<?= (int) $sl['index'] ?>"
+                  data-feed-group="<?= h($sl['group']) ?>"
+                  aria-label="Buka preview Slide <?= h($sl['number']) ?>: <?= h($sl['title']) ?>"
+                >
+                  <img
+                    src="<?= h($sl['thumb']) ?>"
+                    alt="Slide <?= h($sl['number']) ?> Feed IG Cordova Group: <?= h($sl['title']) ?>"
+                    width="540"
+                    height="675"
+                    loading="lazy"
+                  >
+                  <span class="feed-tile__badge" aria-hidden="true"><?= h($sl['number']) ?></span>
+                </button>
+              <?php endforeach; ?>
+            </div>
+            <?php else: ?>
+            <div class="feed-empty-card">
+              <p>Pratinjau slide Feed Instagram belum tersedia saat ini. Kunjungi akun resmi kami untuk melihat unggahan terbaru.</p>
+              <a class="btn btn-primary btn-sm" href="<?= h($site['instagram_url']) ?>" target="_blank" rel="noopener noreferrer">Kunjungi <?= h($site['instagram_handle']) ?></a>
+            </div>
+            <?php endif; ?>
+
+            <p class="feed-frame__foot">
+              Urutan unggah Instagram: mulai dari slide 09 menuju 01 agar pita emas tersusun rapi. Pilih slide mana pun untuk memperbesar dan menyalin caption.
+            </p>
           </div>
         </div>
       </div>
@@ -1241,6 +1383,9 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
             <li><a href="#perjalanan">Perjalanan 9 Hari</a></li>
             <li><a href="dokumentasi.php">Dokumentasi (<?= $totalGalleryPhotos ?> Foto)</a></li>
             <li><a href="#ebook">Master E-Book (<?= (int) ($masterEbook['total_pages'] ?? 0) ?> Halaman)</a></li>
+            <?php if (!empty($feedSlides)): ?>
+            <li><a href="#feed-ig">Feed Instagram (<?= $feedTotal ?> Slide)</a></li>
+            <?php endif; ?>
             <li><a href="#tim">Tim Pendamping</a></li>
             <li><a href="#kontak">Alamat Kantor &amp; Konsultasi</a></li>
           </ul>
@@ -1427,6 +1572,12 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
                   <?= svg_icon('download') ?>
                   <span>Unduh PDF Lengkap (<?= h($masterEbook['pdf_size_label']) ?>)</span>
                 </a>
+                <?php if (!empty($feedSlides)): ?>
+                <button type="button" class="btn ebook-btn-paper" data-open-feed-from-ebook="0">
+                  <?= svg_icon('instagram') ?>
+                  <span>Lanjut ke Feed IG (<?= $feedTotal ?> Slide)</span>
+                </button>
+                <?php endif; ?>
                 <button type="button" class="ebook-reader__gate-back" id="ebook-gate-back">
                   Kembali ke preview
                 </button>
@@ -1503,6 +1654,149 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
             <?= svg_icon('chev-right') ?>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
+
+  <!-- Interactive Instagram Feed 3x3 Lightbox Modal -->
+  <?php if (!empty($feedSlides)): ?>
+  <div class="modal-backdrop feed-modal" id="feed-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="feed-modal-title">
+    <div class="feed-reader">
+      <div class="feed-reader__top">
+        <div class="feed-reader__heading">
+          <div class="feed-reader__meta">
+            <span class="feed-reader__counter" id="feed-counter">Slide 1 / <?= $feedTotal ?></span>
+            <span class="feed-reader__section" id="feed-section-label"><?= $feedFirst ? h($feedFirst['tone'] . ' · ' . $feedFirst['ebook_ref']) : '' ?></span>
+          </div>
+          <h3 class="feed-reader__title" id="feed-modal-title"><?= $feedFirst ? h($feedFirst['title']) : h($feedIg['title']) ?></h3>
+        </div>
+        <div class="feed-reader__tools">
+          <button
+            type="button"
+            class="btn btn-ghost-light btn-sm feed-reader__zoom-btn"
+            id="feed-zoom-toggle"
+            aria-pressed="false"
+            aria-label="Perbesar slide Feed Instagram"
+          >
+            <?= svg_icon('zoom') ?>
+            <span id="feed-zoom-label">Perbesar</span>
+          </button>
+          <a
+            class="btn btn-primary btn-sm feed-reader__dl-btn"
+            id="feed-download-btn"
+            href="<?= $feedFirst ? h($feedFirst['image']) : '#' ?>"
+            download="<?= $feedFirst ? h($feedFirst['filename']) : 'Cordova-Feed-IG-01.jpg' ?>"
+          >
+            <?= svg_icon('download') ?>
+            <span class="feed-reader__dl-full">Unduh Slide</span>
+            <span class="feed-reader__dl-short" aria-hidden="true">Unduh</span>
+          </a>
+          <button
+            type="button"
+            class="mobile-drawer__close"
+            id="feed-modal-close"
+            aria-label="Tutup preview Feed Instagram"
+          >
+            <?= svg_icon('close') ?>
+          </button>
+        </div>
+      </div>
+
+      <div class="feed-reader__body">
+        <div class="feed-reader__stage" id="feed-stage">
+          <div class="feed-reader__state" id="feed-loading" role="status" aria-live="polite" hidden>
+            <span class="feed-reader__spinner" aria-hidden="true"></span>
+            <span id="feed-loading-text">Memuat slide Feed Instagram...</span>
+          </div>
+
+          <div class="feed-reader__state" id="feed-error" role="alert" hidden>
+            <p id="feed-error-text">Slide gagal dimuat. Periksa koneksi Anda lalu coba muat ulang.</p>
+            <div class="feed-reader__state-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="feed-retry-btn">Muat Ulang Slide</button>
+              <a class="btn btn-ghost-light btn-sm" id="feed-error-dl" href="<?= $feedFirst ? h($feedFirst['image']) : '#' ?>" download>Unduh File Gambar</a>
+            </div>
+          </div>
+
+          <div class="feed-reader__state" id="feed-empty" hidden>
+            <p>Belum ada slide Feed Instagram yang tersedia untuk ditampilkan.</p>
+          </div>
+
+          <div class="feed-reader__canvas" id="feed-canvas">
+            <img
+              id="feed-reader-img"
+              src="<?= $feedFirst ? h($feedFirst['image']) : '' ?>"
+              alt="<?= $feedFirst ? h($feedFirst['title']) : '' ?>"
+              width="1080"
+              height="1350"
+            >
+          </div>
+        </div>
+
+        <aside class="feed-reader__info" aria-label="Detail dan caption slide Feed Instagram">
+          <p class="feed-reader__tag" id="feed-info-group"><?= $feedFirst ? h($feedFirst['group_label']) : '' ?></p>
+          <p class="feed-reader__summary" id="feed-info-summary"><?= $feedFirst ? h($feedFirst['summary']) : '' ?></p>
+
+          <div class="feed-caption-box">
+            <div class="feed-caption-box__head">
+              <span>Caption Siap Unggah</span>
+              <button type="button" class="feed-copy-btn" id="feed-copy-caption">
+                <?= svg_icon('check') ?>
+                <span>Salin Caption</span>
+              </button>
+            </div>
+            <p class="feed-caption-box__text" id="feed-info-caption"><?= $feedFirst ? h($feedFirst['caption']) : '' ?></p>
+            <p class="feed-copy-status" id="feed-copy-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="feed-minimap">
+            <span class="feed-minimap__label">Posisi pada Grid 3x3</span>
+            <div class="feed-mini-grid" id="feed-mini-grid">
+              <?php foreach ($feedSlides as $sl): ?>
+                <button
+                  type="button"
+                  class="feed-mini-tile"
+                  data-feed-go="<?= (int) $sl['index'] ?>"
+                  aria-label="Lompat ke Slide <?= h($sl['number']) ?>: <?= h($sl['title']) ?>"
+                  <?= $sl['index'] === 0 ? 'aria-current="true"' : '' ?>
+                >
+                  <img src="<?= h($sl['thumb']) ?>" alt="" width="540" height="675" loading="lazy">
+                  <span aria-hidden="true"><?= h($sl['number']) ?></span>
+                </button>
+              <?php endforeach; ?>
+            </div>
+          </div>
+
+          <?php if (!empty($masterEbook)): ?>
+          <button type="button" class="btn btn-ghost-light btn-sm feed-back-ebook" data-open-ebook-from-feed="0">
+            <?= svg_icon('book-open') ?>
+            <span>Kembali ke Preview E-Book</span>
+          </button>
+          <?php endif; ?>
+        </aside>
+      </div>
+
+      <div class="feed-reader__controls">
+        <button type="button" class="btn btn-ghost-light btn-sm" id="feed-prev" aria-label="Slide sebelumnya" disabled>
+          <?= svg_icon('chev-left') ?>
+          <span class="feed-reader__nav-label" aria-hidden="true">Sebelumnya</span>
+        </button>
+
+        <div class="feed-reader__jump">
+          <label class="sr-only" for="feed-slide-select">Pilih slide Feed Instagram</label>
+          <select class="ebook-page-select" id="feed-slide-select">
+            <?php foreach ($feedSlides as $sl): ?>
+              <option value="<?= (int) $sl['index'] ?>">
+                Slide <?= h($sl['number']) ?> / <?= $feedTotal ?>: <?= h($sl['title']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" id="feed-next" aria-label="Slide berikutnya">
+          <span class="feed-reader__nav-label" aria-hidden="true">Berikutnya</span>
+          <?= svg_icon('chev-right') ?>
+        </button>
       </div>
     </div>
   </div>

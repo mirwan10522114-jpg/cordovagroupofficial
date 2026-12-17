@@ -246,6 +246,11 @@ $masterEbook = file_exists($ebookJsonPath)
     ? (json_decode((string) file_get_contents($ebookJsonPath), true) ?: [])
     : [];
 
+$feedIgJsonPath = __DIR__ . '/feed-ig.json';
+$feedIg = file_exists($feedIgJsonPath)
+    ? (json_decode((string) file_get_contents($feedIgJsonPath), true) ?: [])
+    : [];
+
 $teamMembers = [
     [
         'name' => 'Putri Nur Aisyiah Labaika',
