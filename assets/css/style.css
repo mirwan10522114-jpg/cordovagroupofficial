@@ -96,6 +96,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-offset);
+  overflow-x: clip;
 }
 
 body {
@@ -107,6 +108,7 @@ body {
   background-color: var(--white);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 img {
@@ -638,6 +640,7 @@ h4 {
   z-index: 400;
   display: flex;
   justify-content: flex-end;
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   transition: opacity 220ms ease, visibility 220ms ease;
