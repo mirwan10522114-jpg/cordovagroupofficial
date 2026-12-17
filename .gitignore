@@ -1,6 +1,7 @@
 # Aset mentah & materi e-book/presentasi berukuran besar (simpan lokal saja)
 /REF/
 /ebook/
+/REMOTION/
 /assets/img/ebook/*
 !/assets/img/ebook/fasilitas12/
 !/assets/img/ebook/pages/

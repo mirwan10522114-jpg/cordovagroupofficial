@@ -269,7 +269,7 @@ $teamMembers = [
         'image' => 'team/tim-dokumenter.webp',
     ],
     [
-        'name' => 'Muhammad Nursyef Azmi',
+        'name' => 'Muhammad Nursyef Azmi, Lc.',
         'role' => 'Muthowif',
         'org' => 'Pembimbing Ibadah di Tanah Suci',
         'summary' => 'Membimbing langsung pelaksanaan manasik, niat miqot, thawaf, sa\'i, serta ziarah bersejarah di Madinah dan Makkah.',
