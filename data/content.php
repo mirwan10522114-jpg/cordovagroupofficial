@@ -241,6 +241,11 @@ $galleryData = file_exists($galleryJsonPath)
 $journeyDays = $galleryData['days'] ?? [];
 $totalGalleryPhotos = (int) ($galleryData['total_photos'] ?? 0);
 
+$ebookJsonPath = __DIR__ . '/ebook.json';
+$masterEbook = file_exists($ebookJsonPath)
+    ? (json_decode((string) file_get_contents($ebookJsonPath), true) ?: [])
+    : [];
+
 $teamMembers = [
     [
         'name' => 'Putri Nur Aisyiah Labaika',

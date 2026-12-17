@@ -140,6 +140,7 @@ $firstPhoto = $flatPhotos[0] ?? null;
         <a href="index.php#program">Pricelist 2027</a>
         <a href="index.php#perjalanan">Perjalanan</a>
         <a href="dokumentasi.php" aria-current="page">Dokumentasi</a>
+        <a href="index.php#ebook">E-Book</a>
         <a href="index.php#tim">Tim Kami</a>
         <a href="index.php#kontak">Kontak</a>
       </nav>
@@ -174,6 +175,7 @@ $firstPhoto = $flatPhotos[0] ?? null;
         <a href="index.php#program">Pricelist Umroh 2027 (Rp 29,9 Jt)</a>
         <a href="index.php#perjalanan">Perjalanan 9 Hari</a>
         <a href="dokumentasi.php" aria-current="page">Dokumentasi (<?= $totalGalleryPhotos ?> Foto)</a>
+        <a href="index.php#ebook">Master E-Book (<?= (int) ($masterEbook['total_pages'] ?? 0) ?> Halaman)</a>
         <a href="index.php#tim">Tim Pendamping</a>
         <a href="index.php#kontak">Alamat Kantor &amp; Konsultasi</a>
       </nav>
@@ -338,6 +340,7 @@ $firstPhoto = $flatPhotos[0] ?? null;
             <li><a href="index.php#program">Pricelist Umroh 2027</a></li>
             <li><a href="index.php#perjalanan">Perjalanan 9 Hari</a></li>
             <li><a href="dokumentasi.php">Dokumentasi (<?= $totalGalleryPhotos ?> Foto)</a></li>
+            <li><a href="index.php#ebook">Master E-Book (<?= (int) ($masterEbook['total_pages'] ?? 0) ?> Halaman)</a></li>
             <li><a href="index.php#tim">Tim Pendamping</a></li>
             <li><a href="index.php#kontak">Alamat Kantor &amp; Konsultasi</a></li>
           </ul>

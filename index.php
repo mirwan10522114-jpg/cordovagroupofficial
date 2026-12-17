@@ -16,7 +16,19 @@ $clientJson = json_encode([
     'programs' => $programs,
     'cordovaPricelist' => $cordovaPricelist,
     'journeyDays' => $journeyDays,
+    'ebook' => $masterEbook,
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+$ebookPages = $masterEbook['pages'] ?? [];
+$ebookChapters = $masterEbook['chapters'] ?? [];
+$ebookCover = $ebookPages[0] ?? null;
+$ebookSecond = $ebookPages[8] ?? ($ebookPages[1] ?? null);
+$ebookQuickSlots = [
+    ['idx' => 0, 'label' => 'Sampul'],
+    ['idx' => 2, 'label' => 'Profil'],
+    ['idx' => 8, 'label' => 'Pricelist'],
+    ['idx' => 14, 'label' => 'Alur 9 Hari'],
+];
 
 $waDirectHref = 'https://wa.me/' . $site['whatsapp_raw'] . '?text=' . rawurlencode("Assalamu'alaikum Cordova Group, saya ingin konsultasi mengenai program Umroh Akhir Tahun 2027 (9 Hari ALL IN - Start From Rp 29,9 Juta).");
 $waCordovaHref = 'https://wa.me/' . $site['whatsapp_raw'] . '?text=' . rawurlencode("Assalamu'alaikum Cordova Group, saya ingin mendaftar / konsultasi paket Umroh Akhir Tahun 2027 (9 Hari ALL IN - Start From Rp 29,9 Juta). Mohon info ketersediaan kursi dan syarat pendaftarannya.");
@@ -63,6 +75,7 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
         <a href="#program">Pricelist 2027</a>
         <a href="#perjalanan">Perjalanan</a>
         <a href="dokumentasi.php">Dokumentasi</a>
+        <a href="#ebook">E-Book</a>
         <a href="#tim">Tim Kami</a>
         <a href="#kontak">Kontak</a>
       </nav>
@@ -97,6 +110,7 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
         <a href="#program">Pricelist Umroh 2027 (Rp 29,9 Jt)</a>
         <a href="#perjalanan">Perjalanan 9 Hari</a>
         <a href="dokumentasi.php">Dokumentasi (<?= $totalGalleryPhotos ?> Foto)</a>
+        <a href="#ebook">Master E-Book (<?= (int) ($masterEbook['total_pages'] ?? 0) ?> Halaman)</a>
         <a href="#tim">Tim Pendamping</a>
         <a href="#kontak">Alamat Kantor &amp; Konsultasi</a>
       </nav>
@@ -920,7 +934,151 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
       </div>
     </section>
 
-    <!-- 8. Offices & Consultation Form (White Canvas) -->
+    <!-- 8. Official Master E-Book Preview & PDF Download -->
+    <?php if (!empty($masterEbook)): ?>
+    <section class="ebook-band surface-dark" id="ebook" aria-labelledby="ebook-heading">
+      <div class="container ebook-band__inner">
+        <div class="ebook-showcase reveal">
+          <div class="ebook-stage-wrap">
+            <?php if ($ebookSecond): ?>
+              <img
+                class="ebook-stage__back"
+                src="<?= h($ebookSecond['thumb'] ?? $ebookSecond['image']) ?>"
+                alt=""
+                aria-hidden="true"
+                width="<?= (int) $ebookSecond['w'] ?>"
+                height="<?= (int) $ebookSecond['h'] ?>"
+                loading="lazy"
+              >
+            <?php endif; ?>
+            <button
+              type="button"
+              class="ebook-stage__btn"
+              id="ebook-stage-open"
+              data-open-ebook-page="0"
+              aria-label="Buka preview penuh Master E-Book Cordova Group, saat ini menampilkan Cover Depan"
+            >
+              <?php if ($ebookCover): ?>
+                <img
+                  id="ebook-stage-img"
+                  src="<?= h($ebookCover['image']) ?>"
+                  alt="Cover depan Master E-Book Lengkap Cordova Group 45 halaman A4"
+                  width="<?= (int) $ebookCover['w'] ?>"
+                  height="<?= (int) $ebookCover['h'] ?>"
+                  loading="lazy"
+                >
+              <?php endif; ?>
+              <span class="ebook-stage__hint">
+                <?= svg_icon('zoom') ?>
+                <span>Buka Preview Penuh</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="ebook-thumbs" role="group" aria-label="Pilih cuplikan halaman e-book">
+            <?php foreach ($ebookQuickSlots as $slotPos => $slot):
+              $sp = $ebookPages[$slot['idx']] ?? null;
+              if (!$sp) continue;
+            ?>
+              <button
+                type="button"
+                class="ebook-thumb"
+                data-ebook-peek="<?= (int) $slot['idx'] ?>"
+                aria-pressed="<?= $slotPos === 0 ? 'true' : 'false' ?>"
+                aria-label="Tampilkan cuplikan halaman <?= (int) ($slot['idx'] + 1) ?>: <?= h($slot['label']) ?>"
+              >
+                <span class="ebook-thumb__frame">
+                  <img
+                    src="<?= h($sp['thumb'] ?? $sp['image']) ?>"
+                    alt="Cuplikan <?= h($sp['title']) ?>"
+                    width="320"
+                    height="453"
+                    loading="lazy"
+                  >
+                </span>
+                <span class="ebook-thumb__label"><?= h($slot['label']) ?></span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+        </div>
+
+        <div class="ebook-dossier reveal" data-delay="1">
+          <p class="ebook-dossier__kicker">Publikasi Resmi · <?= h($masterEbook['edition']) ?></p>
+          <h2 id="ebook-heading" class="section-title">
+            Master E-Book <span class="tone-gold">Cordova Group</span>
+          </h2>
+          <p class="section-lead">
+            Baca profil Cordova Group bersama PT. Adam Indonesia Bahagia, rincian paket Umroh Akhir Tahun 2027, alur perjalanan 9 hari, dan dokumentasi 20 momen jamaah dalam satu buku digital A4. Anda dapat melihat pratinjau langsung per halaman atau mengunduh PDF lengkap untuk dibagikan kepada keluarga maupun pengurus lembaga.
+          </p>
+
+          <dl class="ebook-facts">
+            <div class="ebook-fact">
+              <dt>Jumlah Halaman</dt>
+              <dd><?= (int) $masterEbook['total_pages'] ?> Halaman · <?= h($masterEbook['format']) ?></dd>
+            </div>
+            <div class="ebook-fact">
+              <dt>Ukuran Unduhan</dt>
+              <dd><?= h($masterEbook['pdf_size_label']) ?> · PDF Lengkap</dd>
+            </div>
+            <div class="ebook-fact">
+              <dt>Susunan Isi</dt>
+              <dd><?= (int) $masterEbook['total_chapters'] ?> Bagian · Profil hingga Kontak</dd>
+            </div>
+          </dl>
+
+          <div class="ebook-chapters">
+            <h3 class="ebook-chapters__title">Daftar bagian (pilih untuk langsung membaca)</h3>
+            <ul class="ebook-chapters__list">
+              <?php foreach ($ebookChapters as $ch): ?>
+                <li>
+                  <button
+                    type="button"
+                    class="ebook-chapter-btn"
+                    data-open-ebook-page="<?= (int) $ch['start'] ?>"
+                  >
+                    <span class="ebook-chapter-btn__num"><?= h($ch['code']) ?></span>
+                    <span class="ebook-chapter-btn__name"><?= h($ch['title']) ?></span>
+                    <span class="ebook-chapter-btn__range"><?= h($ch['range']) ?></span>
+                  </button>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          </div>
+
+          <div class="ebook-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="ebook-open-btn"
+              data-open-ebook-page="0"
+            >
+              <?= svg_icon('book-open') ?>
+              <span>Baca Preview (<?= (int) $masterEbook['total_pages'] ?> Halaman)</span>
+            </button>
+            <a
+              class="btn btn-ghost-light"
+              href="<?= h($masterEbook['pdf_url']) ?>"
+              download="<?= h($masterEbook['pdf_filename']) ?>"
+            >
+              <?= svg_icon('download') ?>
+              <span>Unduh PDF (<?= h($masterEbook['pdf_size_label']) ?>)</span>
+            </a>
+          </div>
+
+          <a
+            class="ebook-tab-link"
+            href="<?= h($masterEbook['pdf_url']) ?>"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Atau buka file PDF langsung di tab baru
+          </a>
+        </div>
+      </div>
+    </section>
+    <?php endif; ?>
+
+    <!-- 9. Offices & Consultation Form (White Canvas) -->
     <section class="section surface-white" id="kontak" aria-labelledby="kontak-heading">
       <div class="container">
         <div class="section-header-split">
@@ -1061,6 +1219,7 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
             <li><a href="#program">Pricelist Umroh 2027</a></li>
             <li><a href="#perjalanan">Perjalanan 9 Hari</a></li>
             <li><a href="dokumentasi.php">Dokumentasi (<?= $totalGalleryPhotos ?> Foto)</a></li>
+            <li><a href="#ebook">Master E-Book (<?= (int) ($masterEbook['total_pages'] ?? 0) ?> Halaman)</a></li>
             <li><a href="#tim">Tim Pendamping</a></li>
             <li><a href="#kontak">Alamat Kantor &amp; Konsultasi</a></li>
           </ul>
@@ -1140,6 +1299,147 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
       </div>
     </div>
   </div>
+
+  <!-- Interactive 45-Page Master E-Book Reader Modal -->
+  <?php if (!empty($masterEbook)): ?>
+  <div class="modal-backdrop ebook-modal" id="ebook-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ebook-modal-title">
+    <div class="ebook-reader">
+      <div class="ebook-reader__top">
+        <div class="ebook-reader__heading">
+          <div class="ebook-reader__meta">
+            <span class="ebook-reader__counter" id="ebook-counter">Halaman 1 / <?= (int) $masterEbook['total_pages'] ?></span>
+            <span class="ebook-reader__section" id="ebook-section-label"><?= $ebookCover ? h($ebookCover['section']) : '' ?></span>
+          </div>
+          <h3 class="ebook-reader__title" id="ebook-modal-title"><?= $ebookCover ? h($ebookCover['title']) : h($masterEbook['title']) ?></h3>
+        </div>
+        <div class="ebook-reader__tools">
+          <button
+            type="button"
+            class="btn btn-ghost-light btn-sm ebook-reader__toc-toggle"
+            id="ebook-toc-toggle"
+            aria-expanded="false"
+            aria-controls="ebook-toc-panel"
+          >
+            <?= svg_icon('menu') ?>
+            <span>Daftar Isi</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost-light btn-sm ebook-reader__zoom-btn"
+            id="ebook-zoom-toggle"
+            aria-pressed="false"
+            aria-label="Perbesar halaman e-book"
+          >
+            <?= svg_icon('zoom') ?>
+            <span id="ebook-zoom-label">Perbesar</span>
+          </button>
+          <a
+            class="btn btn-primary btn-sm ebook-reader__dl-btn"
+            href="<?= h($masterEbook['pdf_url']) ?>"
+            download="<?= h($masterEbook['pdf_filename']) ?>"
+            aria-label="Unduh Master E-Book PDF (<?= h($masterEbook['pdf_size_label']) ?>)"
+          >
+            <?= svg_icon('download') ?>
+            <span class="ebook-reader__dl-full">Unduh PDF</span>
+            <span class="ebook-reader__dl-short" aria-hidden="true">Unduh</span>
+          </a>
+          <button
+            type="button"
+            class="mobile-drawer__close"
+            id="ebook-modal-close"
+            aria-label="Tutup preview e-book"
+          >
+            <?= svg_icon('close') ?>
+          </button>
+        </div>
+      </div>
+
+      <div class="ebook-reader__body">
+        <aside class="ebook-reader__sidebar" id="ebook-toc-panel" aria-label="Daftar halaman e-book">
+          <div class="ebook-reader__sidebar-head">
+            <span>Daftar Halaman (<?= (int) $masterEbook['total_pages'] ?>)</span>
+            <button type="button" class="ebook-reader__sidebar-close" id="ebook-toc-close" aria-label="Tutup daftar isi">
+              <?= svg_icon('close') ?>
+            </button>
+          </div>
+          <div class="ebook-reader__toc-list" id="ebook-toc-list">
+            <?php
+            $lastSection = '';
+            foreach ($ebookPages as $ep):
+              if ($ep['section'] !== $lastSection):
+                $lastSection = $ep['section'];
+            ?>
+              <div class="ebook-toc-group"><?= h($lastSection) ?></div>
+            <?php endif; ?>
+              <button
+                type="button"
+                class="ebook-toc-item"
+                data-ebook-go="<?= (int) $ep['index'] ?>"
+                <?= $ep['index'] === 0 ? 'aria-current="page"' : '' ?>
+              >
+                <span class="ebook-toc-item__num"><?= h($ep['number']) ?></span>
+                <span class="ebook-toc-item__title"><?= h($ep['title']) ?></span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+        </aside>
+
+        <div class="ebook-reader__stage" id="ebook-stage">
+          <div class="ebook-reader__state ebook-reader__state--loading" id="ebook-loading" role="status" aria-live="polite" hidden>
+            <span class="ebook-reader__spinner" aria-hidden="true"></span>
+            <span id="ebook-loading-text">Memuat halaman e-book...</span>
+          </div>
+
+          <div class="ebook-reader__state ebook-reader__state--error" id="ebook-error" role="alert" hidden>
+            <p id="ebook-error-text">Halaman preview gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.</p>
+            <div class="ebook-reader__state-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="ebook-retry-btn">Muat Ulang Halaman</button>
+              <a class="btn btn-ghost-light btn-sm" href="<?= h($masterEbook['pdf_url']) ?>" target="_blank" rel="noopener noreferrer">Buka PDF Langsung</a>
+            </div>
+          </div>
+
+          <div class="ebook-reader__state ebook-reader__state--empty" id="ebook-empty" <?= empty($ebookPages) ? '' : 'hidden' ?>>
+            <p>Pratinjau halaman belum tersedia. Anda tetap dapat mengunduh dokumen PDF lengkap.</p>
+            <a class="btn btn-primary btn-sm" href="<?= h($masterEbook['pdf_url']) ?>" download="<?= h($masterEbook['pdf_filename']) ?>">Unduh PDF (<?= h($masterEbook['pdf_size_label']) ?>)</a>
+          </div>
+
+          <div class="ebook-reader__canvas" id="ebook-canvas">
+            <img
+              id="ebook-reader-img"
+              src="<?= $ebookCover ? h($ebookCover['image']) : '' ?>"
+              alt="<?= $ebookCover ? h($ebookCover['title']) : h($masterEbook['title']) ?>"
+              width="<?= (int) ($masterEbook['page_w'] ?? 960) ?>"
+              height="<?= (int) ($masterEbook['page_h'] ?? 1358) ?>"
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="ebook-reader__controls">
+        <button type="button" class="btn btn-ghost-light btn-sm" id="ebook-prev" aria-label="Halaman sebelumnya" disabled>
+          <?= svg_icon('chev-left') ?>
+          <span class="ebook-reader__nav-label" aria-hidden="true">Sebelumnya</span>
+        </button>
+
+        <div class="ebook-reader__jump">
+          <label class="sr-only" for="ebook-page-select">Pilih halaman e-book</label>
+          <select class="ebook-page-select" id="ebook-page-select">
+            <?php foreach ($ebookPages as $ep): ?>
+              <option value="<?= (int) $ep['index'] ?>">
+                Hal. <?= (int) ($ep['index'] + 1) ?>: <?= h($ep['title']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" id="ebook-next" aria-label="Halaman berikutnya">
+          <span class="ebook-reader__nav-label" aria-hidden="true">Berikutnya</span>
+          <?= svg_icon('chev-right') ?>
+        </button>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
 
   <script id="cordova-data" type="application/json"><?= $clientJson ?></script>
   <script src="assets/js/app.js?v=<?= $jsVer ?>" defer></script>

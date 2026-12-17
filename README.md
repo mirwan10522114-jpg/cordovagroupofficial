@@ -1,4 +1,4 @@
-# Cordova Group x PT. Adam Indonesia Bahagia — Website
+# Cordova Group x PT. Adam Indonesia Bahagia: Website
 
 Website company profile Cordova Group (PHP statis tanpa database) yang siap di-deploy ke **Vercel** sebagai static site melalui folder `dist/`.
 
@@ -33,7 +33,7 @@ git push -u origin main
 Lalu import repository tersebut di dashboard Vercel (Framework Preset: **Other** / otomatis dibaca dari `vercel.json`).
 
 ## File yang Sengaja Tidak Di-push (`.gitignore`)
-- `REF/` — foto mentah Google Drive, HEIC, PPTX
-- `ebook/` — file cetak PDF vektor, video preview, dan materi presentasi
-- `assets/img/ebook/*` kecuali `assets/img/ebook/fasilitas12/` — aset khusus e-book yang tidak dipakai website
-- `dist/assets/` — disalin otomatis saat build di Vercel
+- `REF/`: foto mentah Google Drive, HEIC, PPTX
+- `ebook/`: file cetak PDF vektor, video preview, dan materi presentasi (PDF final & 45 preview WebP yang tampil di web sudah disalin ke `assets/docs/Cordova-Group-Master-Ebook-Lengkap-A4.pdf` dan `assets/img/ebook/pages/`)
+- `assets/img/ebook/*` kecuali `assets/img/ebook/fasilitas12/` dan `assets/img/ebook/pages/`: aset khusus e-book yang tidak dipakai website
+- `dist/assets/`: disalin otomatis saat build di Vercel

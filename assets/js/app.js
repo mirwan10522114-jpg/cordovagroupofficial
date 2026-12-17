@@ -654,19 +654,361 @@
     };
   });
 
+  // 6b. Master E-Book inline preview and interactive 45-page reader modal
+  const ebookData = APP_DATA.ebook || {};
+  const ebookPages = Array.isArray(ebookData.pages) ? ebookData.pages : [];
+  const ebookModal = document.getElementById('ebook-modal');
+  const ebookCloseBtn = document.getElementById('ebook-modal-close');
+  const ebookStageOpen = document.getElementById('ebook-stage-open');
+  const ebookStageImg = document.getElementById('ebook-stage-img');
+  const ebookOpenBtn = document.getElementById('ebook-open-btn');
+  const ebookPeekBtns = Array.from(document.querySelectorAll('[data-ebook-peek]'));
+  const ebookCounter = document.getElementById('ebook-counter');
+  const ebookSectionLabel = document.getElementById('ebook-section-label');
+  const ebookModalTitle = document.getElementById('ebook-modal-title');
+  const ebookStage = document.getElementById('ebook-stage');
+  const ebookCanvas = document.getElementById('ebook-canvas');
+  const ebookReaderImg = document.getElementById('ebook-reader-img');
+  const ebookLoading = document.getElementById('ebook-loading');
+  const ebookLoadingText = document.getElementById('ebook-loading-text');
+  const ebookError = document.getElementById('ebook-error');
+  const ebookErrorText = document.getElementById('ebook-error-text');
+  const ebookEmpty = document.getElementById('ebook-empty');
+  const ebookRetryBtn = document.getElementById('ebook-retry-btn');
+  const ebookPrevBtn = document.getElementById('ebook-prev');
+  const ebookNextBtn = document.getElementById('ebook-next');
+  const ebookSelect = document.getElementById('ebook-page-select');
+  const ebookZoomBtn = document.getElementById('ebook-zoom-toggle');
+  const ebookZoomLabel = document.getElementById('ebook-zoom-label');
+  const ebookTocPanel = document.getElementById('ebook-toc-panel');
+  const ebookTocToggle = document.getElementById('ebook-toc-toggle');
+  const ebookTocClose = document.getElementById('ebook-toc-close');
+  const ebookTocItems = Array.from(document.querySelectorAll('#ebook-toc-list [data-ebook-go]'));
+
+  let ebookIdx = 0;
+  let ebookZoomed = false;
+  let ebookLoadSeq = 0;
+  const ebookPreloaded = new Set();
+
+  function isDesktopEbookToc() {
+    return window.matchMedia('(min-width: 960px)').matches;
+  }
+
+  function hasAnyOverlayOpen() {
+    return [ebookModal, lightbox, programModal, drawer].some(
+      (el) => el && el.getAttribute('aria-hidden') === 'false'
+    );
+  }
+
+  function setEbookZoom(nextZoom) {
+    ebookZoomed = Boolean(nextZoom);
+    if (ebookStage) {
+      ebookStage.classList.toggle('is-zoomed', ebookZoomed);
+      ebookStage.scrollTop = 0;
+      ebookStage.scrollLeft = 0;
+    }
+    if (ebookZoomBtn) {
+      ebookZoomBtn.setAttribute('aria-pressed', String(ebookZoomed));
+      ebookZoomBtn.setAttribute(
+        'aria-label',
+        ebookZoomed ? 'Kembalikan ukuran normal halaman e-book' : 'Perbesar halaman e-book'
+      );
+    }
+    if (ebookZoomLabel) {
+      ebookZoomLabel.textContent = ebookZoomed ? 'Normal' : 'Perbesar';
+    }
+  }
+
+  function setEbookTocOpen(open, restoreFocus) {
+    if (!ebookTocPanel) return;
+    const next = Boolean(open) && !isDesktopEbookToc();
+    ebookTocPanel.classList.toggle('is-open', next);
+    if (ebookTocToggle) ebookTocToggle.setAttribute('aria-expanded', String(next));
+    if (next && ebookTocClose) {
+      ebookTocClose.focus();
+    } else if (!next && restoreFocus && ebookTocToggle) {
+      ebookTocToggle.focus();
+    }
+  }
+
+  function preloadEbookPage(idx) {
+    const page = ebookPages[idx];
+    if (!page || !page.image || ebookPreloaded.has(page.image)) return;
+    ebookPreloaded.add(page.image);
+    const img = new Image();
+    img.src = page.image;
+  }
+
+  function renderEbookPage(index, isRetry) {
+    if (!ebookPages.length) {
+      if (ebookEmpty) ebookEmpty.hidden = false;
+      if (ebookLoading) ebookLoading.hidden = true;
+      if (ebookError) ebookError.hidden = true;
+      if (ebookCanvas) ebookCanvas.hidden = true;
+      if (ebookPrevBtn) ebookPrevBtn.disabled = true;
+      if (ebookNextBtn) ebookNextBtn.disabled = true;
+      return;
+    }
+
+    ebookIdx = Math.max(0, Math.min(ebookPages.length - 1, Number(index) || 0));
+    const page = ebookPages[ebookIdx];
+    const pageNum = ebookIdx + 1;
+    const total = ebookPages.length;
+
+    if (ebookEmpty) ebookEmpty.hidden = true;
+    if (ebookCanvas) ebookCanvas.hidden = false;
+    if (ebookCounter) ebookCounter.textContent = `Halaman ${pageNum} / ${total}`;
+    if (ebookSectionLabel) ebookSectionLabel.textContent = page.section || page.label || '';
+    if (ebookModalTitle) ebookModalTitle.textContent = page.title || `Halaman ${pageNum}`;
+    if (ebookSelect) ebookSelect.value = String(ebookIdx);
+    if (ebookPrevBtn) ebookPrevBtn.disabled = ebookIdx === 0;
+    if (ebookNextBtn) ebookNextBtn.disabled = ebookIdx === total - 1;
+
+    ebookTocItems.forEach((btn) => {
+      const active = Number(btn.getAttribute('data-ebook-go')) === ebookIdx;
+      if (active) {
+        btn.setAttribute('aria-current', 'page');
+        if (isDesktopEbookToc() || (ebookTocPanel && ebookTocPanel.classList.contains('is-open'))) {
+          btn.scrollIntoView({ block: 'nearest' });
+        }
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
+
+    if (!ebookReaderImg) return;
+    const targetSrc = isRetry
+      ? `${page.image}${page.image.includes('?') ? '&' : '?'}retry=${Date.now()}`
+      : page.image;
+    const seq = ++ebookLoadSeq;
+
+    ebookReaderImg.width = page.w || 960;
+    ebookReaderImg.height = page.h || 1358;
+    ebookReaderImg.alt = `Halaman ${pageNum} dari ${total}: ${page.title || ''}`;
+
+    const finishLoad = () => {
+      if (seq !== ebookLoadSeq) return;
+      if (ebookStage) {
+        ebookStage.classList.remove('is-loading');
+        ebookStage.scrollTop = 0;
+        ebookStage.scrollLeft = 0;
+      }
+      if (ebookLoading) ebookLoading.hidden = true;
+      if (ebookError) ebookError.hidden = true;
+      ebookPreloaded.add(page.image);
+      preloadEbookPage(ebookIdx + 1);
+      preloadEbookPage(ebookIdx - 1);
+    };
+
+    const failLoad = () => {
+      if (seq !== ebookLoadSeq) return;
+      if (ebookStage) ebookStage.classList.remove('is-loading');
+      if (ebookLoading) ebookLoading.hidden = true;
+      if (ebookErrorText) {
+        ebookErrorText.textContent = `Halaman ${pageNum} (${page.title || 'preview'}) gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.`;
+      }
+      if (ebookError) ebookError.hidden = false;
+    };
+
+    const currentAttr = ebookReaderImg.getAttribute('src') || '';
+    if (!isRetry && currentAttr === targetSrc && ebookReaderImg.complete && ebookReaderImg.naturalWidth > 0) {
+      finishLoad();
+      return;
+    }
+
+    if (ebookError) ebookError.hidden = true;
+    if (ebookLoadingText) ebookLoadingText.textContent = `Memuat halaman ${pageNum} dari ${total}...`;
+    if (ebookLoading) ebookLoading.hidden = false;
+    if (ebookStage) ebookStage.classList.add('is-loading');
+
+    ebookReaderImg.onload = finishLoad;
+    ebookReaderImg.onerror = failLoad;
+    ebookReaderImg.setAttribute('src', targetSrc);
+
+    if (ebookReaderImg.complete && ebookReaderImg.naturalWidth > 0) {
+      finishLoad();
+    }
+  }
+
+  function openEbookModal(pageIndex, triggerEl) {
+    if (!ebookModal) return;
+    lastTriggerEl = triggerEl || document.activeElement;
+    setEbookZoom(false);
+    setEbookTocOpen(false, false);
+    ebookModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderEbookPage(pageIndex, false);
+    if (ebookCloseBtn) ebookCloseBtn.focus();
+  }
+
+  function closeEbookModal() {
+    if (!ebookModal) return;
+    setEbookTocOpen(false, false);
+    setEbookZoom(false);
+    ebookModal.setAttribute('aria-hidden', 'true');
+    if (!hasAnyOverlayOpen()) document.body.style.overflow = '';
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+  }
+
+  function selectEbookPeek(idx) {
+    const page = ebookPages[idx];
+    if (!page || !ebookStageImg) return;
+    ebookPeekBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Number(btn.getAttribute('data-ebook-peek')) === idx));
+    });
+    if (ebookStageOpen) {
+      ebookStageOpen.setAttribute('data-open-ebook-page', String(idx));
+      ebookStageOpen.setAttribute(
+        'aria-label',
+        `Buka preview penuh Master E-Book Cordova Group, saat ini menampilkan ${page.title}`
+      );
+    }
+    if (ebookOpenBtn) ebookOpenBtn.setAttribute('data-open-ebook-page', String(idx));
+
+    const currentSrc = ebookStageImg.getAttribute('src') || '';
+    if (currentSrc !== page.image) {
+      ebookStageImg.classList.add('is-switching');
+      const clearSwitch = () => ebookStageImg.classList.remove('is-switching');
+      ebookStageImg.onload = clearSwitch;
+      ebookStageImg.onerror = clearSwitch;
+      ebookStageImg.alt = `Cuplikan halaman ${idx + 1}: ${page.title}`;
+      ebookStageImg.setAttribute('src', page.image);
+      if (ebookStageImg.complete) clearSwitch();
+    }
+  }
+
+  ebookPeekBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectEbookPeek(Number(btn.getAttribute('data-ebook-peek') || 0));
+    });
+  });
+
+  document.querySelectorAll('[data-open-ebook-page]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      openEbookModal(Number(trigger.getAttribute('data-open-ebook-page') || 0), trigger);
+    });
+  });
+
+  if (ebookModal) {
+    if (ebookCloseBtn) ebookCloseBtn.addEventListener('click', closeEbookModal);
+    ebookModal.addEventListener('click', (e) => {
+      if (e.target === ebookModal) closeEbookModal();
+    });
+    if (ebookPrevBtn) ebookPrevBtn.addEventListener('click', () => renderEbookPage(ebookIdx - 1, false));
+    if (ebookNextBtn) ebookNextBtn.addEventListener('click', () => renderEbookPage(ebookIdx + 1, false));
+    if (ebookRetryBtn) ebookRetryBtn.addEventListener('click', () => renderEbookPage(ebookIdx, true));
+    if (ebookSelect) {
+      ebookSelect.addEventListener('change', () => renderEbookPage(Number(ebookSelect.value), false));
+    }
+    if (ebookZoomBtn) ebookZoomBtn.addEventListener('click', () => setEbookZoom(!ebookZoomed));
+    if (ebookTocToggle) {
+      ebookTocToggle.addEventListener('click', () => {
+        const isOpen = ebookTocPanel && ebookTocPanel.classList.contains('is-open');
+        setEbookTocOpen(!isOpen, true);
+      });
+    }
+    if (ebookTocClose) ebookTocClose.addEventListener('click', () => setEbookTocOpen(false, true));
+    ebookTocItems.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderEbookPage(Number(btn.getAttribute('data-ebook-go') || 0), false);
+        if (!isDesktopEbookToc()) setEbookTocOpen(false, false);
+      });
+    });
+
+    if (ebookStage) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      ebookStage.addEventListener(
+        'touchstart',
+        (e) => {
+          if (ebookZoomed || e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      ebookStage.addEventListener(
+        'touchend',
+        (e) => {
+          if (ebookZoomed || !touchStartX || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          touchStartX = 0;
+          touchStartY = 0;
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0 && ebookIdx < ebookPages.length - 1) renderEbookPage(ebookIdx + 1, false);
+            if (dx > 0 && ebookIdx > 0) renderEbookPage(ebookIdx - 1, false);
+          }
+        },
+        { passive: true }
+      );
+    }
+  }
+
   /* ------------------------------------------------------------------------
      7. Global Keyboard Handling (Escape closes Drawer, Program Modal, Lightbox)
      ------------------------------------------------------------------------ */
   document.addEventListener('keydown', (e) => {
+    const ebookOpen = ebookModal && ebookModal.getAttribute('aria-hidden') === 'false';
+
     if (e.key === 'Escape') {
-      if (lightbox && lightbox.getAttribute('aria-hidden') === 'false') {
+      if (ebookOpen) {
+        if (!isDesktopEbookToc() && ebookTocPanel && ebookTocPanel.classList.contains('is-open')) {
+          setEbookTocOpen(false, true);
+        } else {
+          closeEbookModal();
+        }
+      } else if (lightbox && lightbox.getAttribute('aria-hidden') === 'false') {
         closeLightbox();
       } else if (programModal && programModal.getAttribute('aria-hidden') === 'false') {
         closeProgramModal();
       } else if (drawer && drawer.getAttribute('aria-hidden') === 'false') {
         closeDrawer();
       }
+      return;
     }
+
+    if (ebookOpen) {
+      if (e.key === 'Tab') {
+        const focusables = Array.from(
+          ebookModal.querySelectorAll('a[href], button:not(:disabled), select:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => {
+          if (el.offsetParent === null) return false;
+          return window.getComputedStyle(el).visibility !== 'hidden';
+        });
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (!ebookZoomed && tag !== 'SELECT' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (ebookIdx < ebookPages.length - 1) renderEbookPage(ebookIdx + 1, false);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (ebookIdx > 0) renderEbookPage(ebookIdx - 1, false);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          renderEbookPage(0, false);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          renderEbookPage(ebookPages.length - 1, false);
+        }
+      }
+      return;
+    }
+
     if (lightbox && lightbox.getAttribute('aria-hidden') === 'false') {
       if (e.key === 'ArrowRight') updateLightbox(lightboxFlatIdx + 1);
       if (e.key === 'ArrowLeft') updateLightbox(lightboxFlatIdx - 1);

@@ -3,6 +3,7 @@
 /ebook/
 /assets/img/ebook/*
 !/assets/img/ebook/fasilitas12/
+!/assets/img/ebook/pages/
 
 # Salinan aset di dist/ dibuat otomatis oleh buildCommand Vercel (hindari duplikasi di Git).
 # File dist/index.html, dist/dokumentasi.html, dist/robots.txt, dan dist/sitemap.xml

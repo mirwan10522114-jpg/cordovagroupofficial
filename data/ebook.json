@@ -1,0 +1,513 @@
+{
+    "title": "Master E-Book Lengkap Cordova Group",
+    "edition": "Edisi 2026 - 2027",
+    "format": "A4 Portrait",
+    "total_pages": 45,
+    "total_chapters": 6,
+    "pdf_url": "assets/docs/Cordova-Group-Master-Ebook-Lengkap-A4.pdf",
+    "pdf_filename": "Cordova-Group-Master-Ebook-Lengkap-A4.pdf",
+    "pdf_size_bytes": 26075928,
+    "pdf_size_label": "24,9 MB",
+    "page_w": 960,
+    "page_h": 1358,
+    "featured_indices": [
+        0,
+        2,
+        8,
+        14
+    ],
+    "chapters": [
+        {
+            "code": "01",
+            "title": "Pembukaan, Profil & Legalitas",
+            "range": "Hal. 01 - 06",
+            "start": 1
+        },
+        {
+            "code": "02",
+            "title": "Owner & 5 Garda Pelayanan",
+            "range": "Hal. 07",
+            "start": 7
+        },
+        {
+            "code": "03",
+            "title": "Pricelist 2027 & Benefit ALL IN",
+            "range": "Hal. 08 - 13",
+            "start": 8
+        },
+        {
+            "code": "04",
+            "title": "Alur Perjalanan 9 Hari",
+            "range": "Hal. 14 - 17",
+            "start": 14
+        },
+        {
+            "code": "05",
+            "title": "Dokumentasi 20 Momen Jamaah",
+            "range": "Hal. 18 - 38",
+            "start": 18
+        },
+        {
+            "code": "06",
+            "title": "Galeri Pilihan & Kontak Resmi",
+            "range": "Hal. 39 - 44",
+            "start": 39
+        }
+    ],
+    "pages": [
+        {
+            "index": 0,
+            "number": "00",
+            "label": "Cover Depan",
+            "section": "Sampul",
+            "title": "Cover Depan · Cordova Group",
+            "image": "assets/img/ebook/pages/page-00.webp",
+            "w": 960,
+            "h": 1358,
+            "thumb": "assets/img/ebook/pages/thumb-00.webp"
+        },
+        {
+            "index": 1,
+            "number": "01",
+            "label": "Halaman 01",
+            "section": "Bagian I · Pembukaan",
+            "title": "Salam Pembuka & Sambutan",
+            "image": "assets/img/ebook/pages/page-01.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 2,
+            "number": "02",
+            "label": "Halaman 02",
+            "section": "Bagian I · Pembukaan",
+            "title": "Profil Cordova Group · Umroh Terencana",
+            "image": "assets/img/ebook/pages/page-02.webp",
+            "w": 960,
+            "h": 1358,
+            "thumb": "assets/img/ebook/pages/thumb-02.webp"
+        },
+        {
+            "index": 3,
+            "number": "03",
+            "label": "Halaman 03",
+            "section": "Bagian I · Pembukaan",
+            "title": "Meet the Owner · H. Muhammad Nahrowi",
+            "image": "assets/img/ebook/pages/page-03.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 4,
+            "number": "04",
+            "label": "Halaman 04",
+            "section": "Bagian I · Pembukaan",
+            "title": "Visi, Misi & Nilai Perusahaan",
+            "image": "assets/img/ebook/pages/page-04.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 5,
+            "number": "05",
+            "label": "Halaman 05",
+            "section": "Bagian I · Pembukaan",
+            "title": "Legalitas Resmi · Berbakti Sejak 2016",
+            "image": "assets/img/ebook/pages/page-05.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 6,
+            "number": "06",
+            "label": "Halaman 06",
+            "section": "Bagian I · Pembukaan",
+            "title": "Jeda Spiritual · QS. Al-Baqarah [2]: 196",
+            "image": "assets/img/ebook/pages/page-06.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 7,
+            "number": "07",
+            "label": "Halaman 07",
+            "section": "Bagian II · Owner & Garda",
+            "title": "5 Garda Pelayanan Cordova Group",
+            "image": "assets/img/ebook/pages/page-07.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 8,
+            "number": "08",
+            "label": "Halaman 08",
+            "section": "Bagian III · Pricelist & Benefit",
+            "title": "Pricelist · Umroh Akhir Tahun 2027",
+            "image": "assets/img/ebook/pages/page-08.webp",
+            "w": 960,
+            "h": 1358,
+            "thumb": "assets/img/ebook/pages/thumb-08.webp"
+        },
+        {
+            "index": 9,
+            "number": "09",
+            "label": "Halaman 09",
+            "section": "Bagian III · Pricelist & Benefit",
+            "title": "Benefit · 6 Bonus Gratis ALL IN",
+            "image": "assets/img/ebook/pages/page-09.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 10,
+            "number": "10",
+            "label": "Halaman 10",
+            "section": "Bagian III · Pricelist & Benefit",
+            "title": "12 Fasilitas ALL IN Cordova",
+            "image": "assets/img/ebook/pages/page-10.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 11,
+            "number": "11",
+            "label": "Halaman 11",
+            "section": "Bagian III · Pricelist & Benefit",
+            "title": "Detail Pricelist & Fasilitas Resmi",
+            "image": "assets/img/ebook/pages/page-11.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 12,
+            "number": "12",
+            "label": "Halaman 12",
+            "section": "Bagian III · Pricelist & Benefit",
+            "title": "Highlight · Umroh Nyaman Ibadah Maksimal",
+            "image": "assets/img/ebook/pages/page-12.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 13,
+            "number": "13",
+            "label": "Halaman 13",
+            "section": "Bagian III · Pricelist & Benefit",
+            "title": "Jeda Spiritual · QS. Al-Hajj [22]: 27",
+            "image": "assets/img/ebook/pages/page-13.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 14,
+            "number": "14",
+            "label": "Halaman 14",
+            "section": "Bagian IV · Alur Perjalanan",
+            "title": "Alur 9 Hari Umroh Terbimbing",
+            "image": "assets/img/ebook/pages/page-14.webp",
+            "w": 960,
+            "h": 1358,
+            "thumb": "assets/img/ebook/pages/thumb-14.webp"
+        },
+        {
+            "index": 15,
+            "number": "15",
+            "label": "Halaman 15",
+            "section": "Bagian IV · Alur Perjalanan",
+            "title": "Peta Jalan 20 Tahap Perjalanan",
+            "image": "assets/img/ebook/pages/page-15.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 16,
+            "number": "16",
+            "label": "Halaman 16",
+            "section": "Bagian IV · Alur Perjalanan",
+            "title": "Alur 01 · Hari 01-04 · Berangkat, Madinah & Makkah",
+            "image": "assets/img/ebook/pages/page-16.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 17,
+            "number": "17",
+            "label": "Halaman 17",
+            "section": "Bagian IV · Alur Perjalanan",
+            "title": "Alur 02 · Hari 05-09 · Makkah, Tour Jeddah & Pulang",
+            "image": "assets/img/ebook/pages/page-17.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 18,
+            "number": "18",
+            "label": "Halaman 18",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 01 · Travel Itinerary",
+            "image": "assets/img/ebook/pages/page-18.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 19,
+            "number": "19",
+            "label": "Halaman 19",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 02 · Manasik Umrah",
+            "image": "assets/img/ebook/pages/page-19.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 20,
+            "number": "20",
+            "label": "Halaman 20",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 03 · Zukavia Buffet Resto CGK",
+            "image": "assets/img/ebook/pages/page-20.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 21,
+            "number": "21",
+            "label": "Halaman 21",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 04 · Keberangkatan CGK",
+            "image": "assets/img/ebook/pages/page-21.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 22,
+            "number": "22",
+            "label": "Halaman 22",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 05 · Take Off · SV817",
+            "image": "assets/img/ebook/pages/page-22.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 23,
+            "number": "23",
+            "label": "Halaman 23",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 06 · Landing Jeddah",
+            "image": "assets/img/ebook/pages/page-23.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 24,
+            "number": "24",
+            "label": "Halaman 24",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 07 · Resto Al Baik Jeddah",
+            "image": "assets/img/ebook/pages/page-24.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 25,
+            "number": "25",
+            "label": "Halaman 25",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 08 · Masjid Nabawi & Pelataran Payung",
+            "image": "assets/img/ebook/pages/page-25.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 26,
+            "number": "26",
+            "label": "Halaman 26",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Jeda Spiritual · Jummah Mubarak",
+            "image": "assets/img/ebook/pages/page-26.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 27,
+            "number": "27",
+            "label": "Halaman 27",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 09 · Ziarah Jabal Uhud",
+            "image": "assets/img/ebook/pages/page-27.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 28,
+            "number": "28",
+            "label": "Halaman 28",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 10 · Masjid Quba & Kebun Kurma",
+            "image": "assets/img/ebook/pages/page-28.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 29,
+            "number": "29",
+            "label": "Halaman 29",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 11 · Ambil Miqot Bir Ali",
+            "image": "assets/img/ebook/pages/page-29.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 30,
+            "number": "30",
+            "label": "Halaman 30",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 12 · Makan Nasi Kebuli Bersama",
+            "image": "assets/img/ebook/pages/page-30.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 31,
+            "number": "31",
+            "label": "Halaman 31",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 13 · Umroh Pertama di Baitullah",
+            "image": "assets/img/ebook/pages/page-31.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 32,
+            "number": "32",
+            "label": "Halaman 32",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 14 · Museum Al Haramain & Makkah",
+            "image": "assets/img/ebook/pages/page-32.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 33,
+            "number": "33",
+            "label": "Halaman 33",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 15 · Jabal Tsur & Jabal Rahmah",
+            "image": "assets/img/ebook/pages/page-33.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 34,
+            "number": "34",
+            "label": "Halaman 34",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 16 · Miqot Masjid Aisyah Tan'im",
+            "image": "assets/img/ebook/pages/page-34.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 35,
+            "number": "35",
+            "label": "Halaman 35",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 17 · Umroh Kedua & Usai Umroh",
+            "image": "assets/img/ebook/pages/page-35.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 36,
+            "number": "36",
+            "label": "Halaman 36",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 18 · Tawaf Wada Baitullah",
+            "image": "assets/img/ebook/pages/page-36.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 37,
+            "number": "37",
+            "label": "Halaman 37",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 19 · Kapal Pesiar Al Ahlam Jeddah",
+            "image": "assets/img/ebook/pages/page-37.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 38,
+            "number": "38",
+            "label": "Halaman 38",
+            "section": "Bagian V · Dokumentasi 20 Momen",
+            "title": "Tahap 20 · Resto Sarmad & Kepulangan",
+            "image": "assets/img/ebook/pages/page-38.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 39,
+            "number": "39",
+            "label": "Halaman 39",
+            "section": "Bagian VI · Galeri & Penutupan",
+            "title": "Rekap Keseluruhan · Jejak Baitullah",
+            "image": "assets/img/ebook/pages/page-39.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 40,
+            "number": "40",
+            "label": "Halaman 40",
+            "section": "Bagian VI · Galeri & Penutupan",
+            "title": "Galeri · Jabal Khandamah & City Tour Thaif",
+            "image": "assets/img/ebook/pages/page-40.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 41,
+            "number": "41",
+            "label": "Halaman 41",
+            "section": "Bagian VI · Galeri & Penutupan",
+            "title": "Refleksi · Perjalanan Mengubah Hidupmu",
+            "image": "assets/img/ebook/pages/page-41.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 42,
+            "number": "42",
+            "label": "Halaman 42",
+            "section": "Bagian VI · Galeri & Penutupan",
+            "title": "Rencana Umroh 2027 & Pendaftaran",
+            "image": "assets/img/ebook/pages/page-42.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 43,
+            "number": "43",
+            "label": "Halaman 43",
+            "section": "Bagian VI · Galeri & Penutupan",
+            "title": "Jaringan Kantor & Kontak Resmi",
+            "image": "assets/img/ebook/pages/page-43.webp",
+            "w": 960,
+            "h": 1358
+        },
+        {
+            "index": 44,
+            "number": "44",
+            "label": "Cover Penutup",
+            "section": "Penutup",
+            "title": "Cover Penutup · Cordova Group",
+            "image": "assets/img/ebook/pages/page-44.webp",
+            "w": 960,
+            "h": 1358
+        }
+    ]
+}
