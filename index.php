@@ -910,6 +910,9 @@ $iconJsVer = @filemtime(__DIR__ . '/assets/js/icon-motion.js') ?: 1;
               <div class="team-card__body">
                 <span class="team-card__org"><?= h($member['role']) ?></span>
                 <h3 class="team-card__name"><?= h($member['name']) ?></h3>
+<?php if (!empty($member['credential'])): ?>
+<span class="team-card__credential"><?= h($member['credential']) ?></span>
+<?php endif; ?>
                 <span class="team-card__subrole"><?= h($member['org']) ?></span>
                 <p class="team-card__desc"><?= h($member['summary']) ?></p>
               </div>

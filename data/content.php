@@ -271,6 +271,7 @@ $teamMembers = [
     [
         'name' => 'Muhammad Nursyef Azmi, Lc.',
         'role' => 'Muthowif',
+        'credential' => 'Lulusan Al-Azhar Mesir, 2024',
         'org' => 'Pembimbing Ibadah di Tanah Suci',
         'summary' => 'Membimbing langsung pelaksanaan manasik, niat miqot, thawaf, sa\'i, serta ziarah bersejarah di Madinah dan Makkah.',
         'image' => 'team/muthowif.webp',

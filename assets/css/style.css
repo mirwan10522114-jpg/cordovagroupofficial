@@ -3135,6 +3135,16 @@ h4 {
   margin: 0 0 4px;
 }
 
+.team-card__credential {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+
 .team-card__subrole {
   display: block;
   font-size: 0.72rem;
