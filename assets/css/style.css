@@ -4804,11 +4804,41 @@ h4 {
 }
 
 .ebook-chapter-btn__range {
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 0.78rem;
   font-weight: 600;
   color: #ECE8D2;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.ebook-chapter-btn__tag {
+  color: var(--gold-mustard);
+  font-weight: 700;
+}
+
+.ebook-chapter-btn__tag::after {
+  content: "·";
+  margin-left: 5px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.ebook-lock-ico {
+  width: 14px;
+  height: 14px;
+  --ico-a: #FFFFFF;
+  --ico-b: #DFDA9F;
+}
+
+.ebook-chapter-btn--locked .ebook-chapter-btn__name {
+  color: #ECE8D2;
+}
+
+.ebook-chapter-btn--locked .ebook-chapter-btn__range {
+  color: #D9D6C5;
 }
 
 .ebook-actions {
@@ -4832,25 +4862,6 @@ h4 {
 .ebook-band .btn-ghost-light [data-duotone="download"] {
   --ico-a: #FFFFFF;
   --ico-b: #DFDA9F;
-}
-
-.ebook-tab-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 8px;
-  color: #ECE8D2;
-  font-size: 0.88rem;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(223, 218, 159, 0.65);
-  transition: color 160ms ease, text-decoration-color 160ms ease;
-}
-
-.ebook-tab-link:hover {
-  color: var(--white);
-  text-decoration-color: var(--gold-mustard);
 }
 
 /* Interactive Reader Modal */
@@ -5070,6 +5081,120 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
+.ebook-toc-locked {
+  margin-top: auto;
+  padding: 14px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(223, 218, 159, 0.28);
+  background: #0C260D;
+}
+
+.ebook-toc-locked__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gold-mustard);
+}
+
+.ebook-toc-locked p {
+  margin: 6px 0 12px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #D9D6C5;
+}
+
+.ebook-toc-locked .btn {
+  width: 100%;
+  font-size: 0.8rem;
+}
+
+.ebook-reader__gate {
+  width: 100%;
+  margin: auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.ebook-reader__gate[hidden],
+.ebook-reader__canvas[hidden] {
+  display: none;
+}
+
+.ebook-reader__gate-card {
+  width: min(100%, 520px);
+  background: var(--pine-deep);
+  border: 1px solid rgba(223, 218, 159, 0.36);
+  border-radius: var(--r-xl);
+  padding: 20px 18px;
+  text-align: left;
+  box-shadow: var(--shadow-float);
+}
+
+.ebook-reader__gate-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md);
+  background: #153418;
+  border: 1px solid rgba(223, 218, 159, 0.42);
+  margin-bottom: 14px;
+  --ico-a: #FFFFFF;
+  --ico-b: #DFDA9F;
+}
+
+.ebook-reader__gate-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ebook-reader__gate-note {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--gold-mustard);
+}
+
+.ebook-reader__gate-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 2.2vw, 1.62rem);
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.24;
+}
+
+.ebook-reader__gate-desc {
+  margin: 12px 0 10px;
+  font-size: 0.9rem;
+  color: #ECE8D2;
+}
+
+.ebook-reader__gate-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #ECE8D2;
+}
+
+.ebook-reader__gate-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ebook-reader__gate-actions .btn {
+  width: 100%;
+}
+
 .ebook-reader__stage {
   position: relative;
   min-width: 0;
@@ -5087,6 +5212,10 @@ h4 {
   align-items: flex-start;
   justify-content: flex-start;
   padding: 16px;
+}
+
+.ebook-reader__stage.is-gate {
+  align-items: flex-start;
 }
 
 .ebook-reader__canvas {
@@ -5227,6 +5356,20 @@ h4 {
   }
 
   .ebook-actions .btn {
+    width: auto;
+  }
+
+  .ebook-reader__gate-card {
+    padding: 28px;
+  }
+
+  .ebook-reader__gate-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .ebook-reader__gate-actions .btn {
     width: auto;
   }
 

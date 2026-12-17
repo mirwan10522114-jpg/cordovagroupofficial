@@ -34,6 +34,6 @@ Lalu import repository tersebut di dashboard Vercel (Framework Preset: **Other**
 
 ## File yang Sengaja Tidak Di-push (`.gitignore`)
 - `REF/`: foto mentah Google Drive, HEIC, PPTX
-- `ebook/`: file cetak PDF vektor, video preview, dan materi presentasi (PDF final & 45 preview WebP yang tampil di web sudah disalin ke `assets/docs/Cordova-Group-Master-Ebook-Lengkap-A4.pdf` dan `assets/img/ebook/pages/`)
+- `ebook/`: file cetak PDF vektor, video preview, dan materi presentasi (PDF final & 6 halaman preview WebP + 4 thumbnail yang tampil di web sudah disalin ke `assets/docs/Cordova-Group-Master-Ebook-Lengkap-A4.pdf` dan `assets/img/ebook/pages/`)
 - `assets/img/ebook/*` kecuali `assets/img/ebook/fasilitas12/` dan `assets/img/ebook/pages/`: aset khusus e-book yang tidak dipakai website
 - `dist/assets/`: disalin otomatis saat build di Vercel

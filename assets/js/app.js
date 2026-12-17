@@ -654,9 +654,12 @@
     };
   });
 
-  // 6b. Master E-Book inline preview and interactive 45-page reader modal
+  // 6b. Master E-Book inline preview and reader modal (key pages + PDF download gate)
   const ebookData = APP_DATA.ebook || {};
   const ebookPages = Array.isArray(ebookData.pages) ? ebookData.pages : [];
+  const ebookTotalPages = Number(ebookData.total_pages) || 45;
+  const ebookLockedCount = Number(ebookData.locked_count) || Math.max(0, ebookTotalPages - ebookPages.length);
+  const ebookDefaultGateNote = `Anda telah mencapai akhir ${ebookPages.length} halaman preview pilihan.`;
   const ebookModal = document.getElementById('ebook-modal');
   const ebookCloseBtn = document.getElementById('ebook-modal-close');
   const ebookStageOpen = document.getElementById('ebook-stage-open');
@@ -674,18 +677,25 @@
   const ebookError = document.getElementById('ebook-error');
   const ebookErrorText = document.getElementById('ebook-error-text');
   const ebookEmpty = document.getElementById('ebook-empty');
+  const ebookGate = document.getElementById('ebook-gate');
+  const ebookGateNote = document.getElementById('ebook-gate-note');
+  const ebookGateBack = document.getElementById('ebook-gate-back');
   const ebookRetryBtn = document.getElementById('ebook-retry-btn');
   const ebookPrevBtn = document.getElementById('ebook-prev');
   const ebookNextBtn = document.getElementById('ebook-next');
+  const ebookNextLabel = document.getElementById('ebook-next-label');
   const ebookSelect = document.getElementById('ebook-page-select');
   const ebookZoomBtn = document.getElementById('ebook-zoom-toggle');
   const ebookZoomLabel = document.getElementById('ebook-zoom-label');
   const ebookTocPanel = document.getElementById('ebook-toc-panel');
   const ebookTocToggle = document.getElementById('ebook-toc-toggle');
   const ebookTocClose = document.getElementById('ebook-toc-close');
+  const ebookTocGateBtn = document.getElementById('ebook-toc-gate-btn');
   const ebookTocItems = Array.from(document.querySelectorAll('#ebook-toc-list [data-ebook-go]'));
 
   let ebookIdx = 0;
+  let ebookLastPreviewIdx = 0;
+  let ebookOnGate = false;
   let ebookZoomed = false;
   let ebookLoadSeq = 0;
   const ebookPreloaded = new Set();
@@ -739,30 +749,78 @@
     img.src = page.image;
   }
 
+  function renderEbookGate(customNote) {
+    ebookLoadSeq += 1;
+    ebookOnGate = true;
+    setEbookZoom(false);
+    if (ebookZoomBtn) ebookZoomBtn.disabled = true;
+    if (ebookStage) {
+      ebookStage.classList.remove('is-loading');
+      ebookStage.classList.add('is-gate');
+      ebookStage.scrollTop = 0;
+      ebookStage.scrollLeft = 0;
+    }
+    if (ebookLoading) ebookLoading.hidden = true;
+    if (ebookError) ebookError.hidden = true;
+    if (ebookEmpty) ebookEmpty.hidden = true;
+    if (ebookCanvas) ebookCanvas.hidden = true;
+    if (ebookGateNote) ebookGateNote.textContent = customNote || ebookDefaultGateNote;
+    if (ebookGate) ebookGate.hidden = false;
+    if (ebookCounter) ebookCounter.textContent = `Batas Preview (${ebookPages.length} / ${ebookTotalPages} Hal.)`;
+    if (ebookSectionLabel) ebookSectionLabel.textContent = 'Unduh PDF Lengkap';
+    if (ebookModalTitle) ebookModalTitle.textContent = `${ebookLockedCount} Halaman Lainnya Tersedia di PDF`;
+    if (ebookSelect) ebookSelect.value = 'gate';
+    if (ebookPrevBtn) ebookPrevBtn.disabled = ebookPages.length === 0;
+    if (ebookNextBtn) {
+      ebookNextBtn.disabled = true;
+      ebookNextBtn.setAttribute('aria-label', 'Akhir preview');
+    }
+    if (ebookNextLabel) ebookNextLabel.textContent = 'Berikutnya';
+    ebookTocItems.forEach((btn) => btn.removeAttribute('aria-current'));
+  }
+
   function renderEbookPage(index, isRetry) {
     if (!ebookPages.length) {
+      ebookOnGate = false;
+      if (ebookGate) ebookGate.hidden = true;
+    if (ebookStage) ebookStage.classList.remove('is-gate');
       if (ebookEmpty) ebookEmpty.hidden = false;
       if (ebookLoading) ebookLoading.hidden = true;
       if (ebookError) ebookError.hidden = true;
       if (ebookCanvas) ebookCanvas.hidden = true;
       if (ebookPrevBtn) ebookPrevBtn.disabled = true;
       if (ebookNextBtn) ebookNextBtn.disabled = true;
+      if (ebookZoomBtn) ebookZoomBtn.disabled = true;
       return;
     }
 
+    ebookOnGate = false;
     ebookIdx = Math.max(0, Math.min(ebookPages.length - 1, Number(index) || 0));
+    ebookLastPreviewIdx = ebookIdx;
     const page = ebookPages[ebookIdx];
     const pageNum = ebookIdx + 1;
     const total = ebookPages.length;
+    const isLastPreview = ebookIdx === total - 1;
+    const bookNum = page.number || String(pageNum).padStart(2, '0');
 
+    if (ebookGate) ebookGate.hidden = true;
+    if (ebookStage) ebookStage.classList.remove('is-gate');
     if (ebookEmpty) ebookEmpty.hidden = true;
     if (ebookCanvas) ebookCanvas.hidden = false;
-    if (ebookCounter) ebookCounter.textContent = `Halaman ${pageNum} / ${total}`;
-    if (ebookSectionLabel) ebookSectionLabel.textContent = page.section || page.label || '';
-    if (ebookModalTitle) ebookModalTitle.textContent = page.title || `Halaman ${pageNum}`;
+    if (ebookZoomBtn) ebookZoomBtn.disabled = false;
+    if (ebookCounter) ebookCounter.textContent = `Preview ${pageNum} / ${total}`;
+    if (ebookSectionLabel) ebookSectionLabel.textContent = `Hal. Buku ${bookNum} · ${page.section || page.label || ''}`;
+    if (ebookModalTitle) ebookModalTitle.textContent = page.title || `Halaman ${bookNum}`;
     if (ebookSelect) ebookSelect.value = String(ebookIdx);
     if (ebookPrevBtn) ebookPrevBtn.disabled = ebookIdx === 0;
-    if (ebookNextBtn) ebookNextBtn.disabled = ebookIdx === total - 1;
+    if (ebookNextBtn) {
+      ebookNextBtn.disabled = false;
+      ebookNextBtn.setAttribute(
+        'aria-label',
+        isLastPreview ? `Lihat ${ebookLockedCount} halaman lainnya di PDF lengkap` : 'Halaman preview berikutnya'
+      );
+    }
+    if (ebookNextLabel) ebookNextLabel.textContent = isLastPreview ? 'Unduh Semua' : 'Berikutnya';
 
     ebookTocItems.forEach((btn) => {
       const active = Number(btn.getAttribute('data-ebook-go')) === ebookIdx;
@@ -784,7 +842,7 @@
 
     ebookReaderImg.width = page.w || 960;
     ebookReaderImg.height = page.h || 1358;
-    ebookReaderImg.alt = `Halaman ${pageNum} dari ${total}: ${page.title || ''}`;
+    ebookReaderImg.alt = `Preview ${pageNum} dari ${total} (Halaman buku ${bookNum}): ${page.title || ''}`;
 
     const finishLoad = () => {
       if (seq !== ebookLoadSeq) return;
@@ -805,7 +863,7 @@
       if (ebookStage) ebookStage.classList.remove('is-loading');
       if (ebookLoading) ebookLoading.hidden = true;
       if (ebookErrorText) {
-        ebookErrorText.textContent = `Halaman ${pageNum} (${page.title || 'preview'}) gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.`;
+        ebookErrorText.textContent = `Preview halaman ${bookNum} (${page.title || 'e-book'}) gagal dimuat. Periksa koneksi internet Anda lalu coba lagi.`;
       }
       if (ebookError) ebookError.hidden = false;
     };
@@ -817,7 +875,7 @@
     }
 
     if (ebookError) ebookError.hidden = true;
-    if (ebookLoadingText) ebookLoadingText.textContent = `Memuat halaman ${pageNum} dari ${total}...`;
+    if (ebookLoadingText) ebookLoadingText.textContent = `Memuat preview ${pageNum} dari ${total}...`;
     if (ebookLoading) ebookLoading.hidden = false;
     if (ebookStage) ebookStage.classList.add('is-loading');
 
@@ -830,6 +888,23 @@
     }
   }
 
+  function stepEbookPrev() {
+    if (ebookOnGate) {
+      renderEbookPage(ebookLastPreviewIdx, false);
+    } else if (ebookIdx > 0) {
+      renderEbookPage(ebookIdx - 1, false);
+    }
+  }
+
+  function stepEbookNext() {
+    if (ebookOnGate) return;
+    if (ebookIdx < ebookPages.length - 1) {
+      renderEbookPage(ebookIdx + 1, false);
+    } else {
+      renderEbookGate();
+    }
+  }
+
   function openEbookModal(pageIndex, triggerEl) {
     if (!ebookModal) return;
     lastTriggerEl = triggerEl || document.activeElement;
@@ -838,6 +913,17 @@
     ebookModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     renderEbookPage(pageIndex, false);
+    if (ebookCloseBtn) ebookCloseBtn.focus();
+  }
+
+  function openEbookGate(customNote, triggerEl) {
+    if (!ebookModal) return;
+    lastTriggerEl = triggerEl || document.activeElement;
+    setEbookZoom(false);
+    setEbookTocOpen(false, false);
+    ebookModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderEbookGate(customNote);
     if (ebookCloseBtn) ebookCloseBtn.focus();
   }
 
@@ -871,7 +957,7 @@
       const clearSwitch = () => ebookStageImg.classList.remove('is-switching');
       ebookStageImg.onload = clearSwitch;
       ebookStageImg.onerror = clearSwitch;
-      ebookStageImg.alt = `Cuplikan halaman ${idx + 1}: ${page.title}`;
+      ebookStageImg.alt = `Cuplikan halaman ${page.number}: ${page.title}`;
       ebookStageImg.setAttribute('src', page.image);
       if (ebookStageImg.complete) clearSwitch();
     }
@@ -889,16 +975,32 @@
     });
   });
 
+  document.querySelectorAll('[data-open-ebook-gate]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      openEbookGate(trigger.getAttribute('data-open-ebook-gate') || '', trigger);
+    });
+  });
+
   if (ebookModal) {
     if (ebookCloseBtn) ebookCloseBtn.addEventListener('click', closeEbookModal);
     ebookModal.addEventListener('click', (e) => {
       if (e.target === ebookModal) closeEbookModal();
     });
-    if (ebookPrevBtn) ebookPrevBtn.addEventListener('click', () => renderEbookPage(ebookIdx - 1, false));
-    if (ebookNextBtn) ebookNextBtn.addEventListener('click', () => renderEbookPage(ebookIdx + 1, false));
+    if (ebookPrevBtn) ebookPrevBtn.addEventListener('click', stepEbookPrev);
+    if (ebookNextBtn) ebookNextBtn.addEventListener('click', stepEbookNext);
     if (ebookRetryBtn) ebookRetryBtn.addEventListener('click', () => renderEbookPage(ebookIdx, true));
+    if (ebookGateBack) ebookGateBack.addEventListener('click', () => renderEbookPage(ebookLastPreviewIdx, false));
+    if (ebookTocGateBtn) {
+      ebookTocGateBtn.addEventListener('click', () => {
+        renderEbookGate();
+        if (!isDesktopEbookToc()) setEbookTocOpen(false, false);
+      });
+    }
     if (ebookSelect) {
-      ebookSelect.addEventListener('change', () => renderEbookPage(Number(ebookSelect.value), false));
+      ebookSelect.addEventListener('change', () => {
+        if (ebookSelect.value === 'gate') renderEbookGate();
+        else renderEbookPage(Number(ebookSelect.value), false);
+      });
     }
     if (ebookZoomBtn) ebookZoomBtn.addEventListener('click', () => setEbookZoom(!ebookZoomed));
     if (ebookTocToggle) {
@@ -936,8 +1038,8 @@
           touchStartX = 0;
           touchStartY = 0;
           if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0 && ebookIdx < ebookPages.length - 1) renderEbookPage(ebookIdx + 1, false);
-            if (dx > 0 && ebookIdx > 0) renderEbookPage(ebookIdx - 1, false);
+            if (dx < 0) stepEbookNext();
+            if (dx > 0) stepEbookPrev();
           }
         },
         { passive: true }
@@ -994,16 +1096,16 @@
       if (!ebookZoomed && tag !== 'SELECT' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
         if (e.key === 'ArrowRight') {
           e.preventDefault();
-          if (ebookIdx < ebookPages.length - 1) renderEbookPage(ebookIdx + 1, false);
+          stepEbookNext();
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          if (ebookIdx > 0) renderEbookPage(ebookIdx - 1, false);
+          stepEbookPrev();
         } else if (e.key === 'Home') {
           e.preventDefault();
           renderEbookPage(0, false);
         } else if (e.key === 'End') {
           e.preventDefault();
-          renderEbookPage(ebookPages.length - 1, false);
+          renderEbookGate();
         }
       }
       return;
