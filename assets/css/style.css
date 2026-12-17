@@ -3161,6 +3161,30 @@ h4 {
   line-height: 1.54;
 }
 
+/* Align photo, role, name, credential, sub-role, and summary rows across cards in the same grid row */
+@supports (grid-template-rows: subgrid) {
+  .team-card {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    gap: 0;
+  }
+
+  .team-card__body {
+    grid-row: 2 / span 5;
+    display: grid;
+    grid-template-rows: subgrid;
+    gap: 0;
+    align-content: start;
+  }
+
+  .team-card__body > .team-card__org { grid-row: 1; }
+  .team-card__body > .team-card__name { grid-row: 2; }
+  .team-card__body > .team-card__credential { grid-row: 3; }
+  .team-card__body > .team-card__subrole { grid-row: 4; }
+  .team-card__body > .team-card__desc { grid-row: 5; }
+}
+
 .handling-banner {
   margin-top: 26px;
   background: var(--white);
