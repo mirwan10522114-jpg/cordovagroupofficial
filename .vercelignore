@@ -1,0 +1,34 @@
+# Khusus deployment langsung via Vercel CLI (vercel / vercel --prod).
+# Saat deploy via Git, Vercel menggunakan isi repository (diatur oleh .gitignore).
+.git
+.vercel
+REF/
+ebook/
+assets/img/ebook/promo/
+assets/img/ebook/journey7/
+assets/img/ebook/*.png
+assets/img/ebook/*.jpg
+assets/img/ebook/*.jpeg
+assets/img/ebook/*.webp
+dist/assets/
+data/
+includes/
+*.php
+PRD.md
+DESIGN.md
+README.md
+.gitignore
+.gitattributes
+.htaccess
+node_modules/
+vendor/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.bak

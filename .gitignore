@@ -1,0 +1,48 @@
+# Aset mentah & materi e-book/presentasi berukuran besar (simpan lokal saja)
+/REF/
+/ebook/
+/assets/img/ebook/*
+!/assets/img/ebook/fasilitas12/
+
+# Salinan aset di dist/ dibuat otomatis oleh buildCommand Vercel (hindari duplikasi di Git).
+# File dist/index.html, dist/dokumentasi.html, dist/robots.txt, dan dist/sitemap.xml
+# tetap di-commit karena Vercel tidak menjalankan PHP saat runtime.
+/dist/assets/
+
+# Vercel CLI & environment lokal
+.vercel/
+.env
+.env.*
+!.env.example
+
+# Dependencies & cache
+node_modules/
+vendor/
+.cache/
+
+# Media mentah / arsip berat
+*.heic
+*.HEIC
+*.mov
+*.mp4
+*.pptx
+*.psd
+*.ai
+*.zip
+*.rar
+
+# Editor / IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# File sistem, sementara & log
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~

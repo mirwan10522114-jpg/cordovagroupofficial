@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "test -f dist/index.html && test -f dist/dokumentasi.html && rm -rf dist/assets && cp -r assets dist/assets && cp -f robots.txt sitemap.xml dist/",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ],
+  "redirects": [
+    { "source": "/beranda", "destination": "/", "permanent": false },
+    { "source": "/index.php", "destination": "/", "permanent": false },
+    { "source": "/dokumentasi.php", "destination": "/dokumentasi", "permanent": false }
+  ]
+}
