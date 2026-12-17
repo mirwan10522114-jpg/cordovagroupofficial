@@ -683,13 +683,11 @@
   const ebookRetryBtn = document.getElementById('ebook-retry-btn');
   const ebookPrevBtn = document.getElementById('ebook-prev');
   const ebookNextBtn = document.getElementById('ebook-next');
-  const ebookNextLabel = document.getElementById('ebook-next-label');
+  const ebookPrevSide = document.getElementById('ebook-prev-side');
+  const ebookNextSide = document.getElementById('ebook-next-side');
   const ebookSelect = document.getElementById('ebook-page-select');
   const ebookZoomBtn = document.getElementById('ebook-zoom-toggle');
   const ebookZoomLabel = document.getElementById('ebook-zoom-label');
-  const ebookTocPanel = document.getElementById('ebook-toc-panel');
-  const ebookTocToggle = document.getElementById('ebook-toc-toggle');
-  const ebookTocClose = document.getElementById('ebook-toc-close');
   const ebookTocGateBtn = document.getElementById('ebook-toc-gate-btn');
   const ebookTocItems = Array.from(document.querySelectorAll('#ebook-toc-list [data-ebook-go]'));
 
@@ -700,14 +698,21 @@
   let ebookLoadSeq = 0;
   const ebookPreloaded = new Set();
 
-  function isDesktopEbookToc() {
-    return window.matchMedia('(min-width: 960px)').matches;
-  }
-
   function hasAnyOverlayOpen() {
     return [ebookModal, lightbox, programModal, drawer].some(
       (el) => el && el.getAttribute('aria-hidden') === 'false'
     );
+  }
+
+  function syncEbookNavButtons(prevDisabled, nextDisabled, nextAriaLabel) {
+    [ebookPrevBtn, ebookPrevSide].forEach((btn) => {
+      if (btn) btn.disabled = prevDisabled;
+    });
+    [ebookNextBtn, ebookNextSide].forEach((btn) => {
+      if (!btn) return;
+      btn.disabled = nextDisabled;
+      if (nextAriaLabel) btn.setAttribute('aria-label', nextAriaLabel);
+    });
   }
 
   function setEbookZoom(nextZoom) {
@@ -726,18 +731,6 @@
     }
     if (ebookZoomLabel) {
       ebookZoomLabel.textContent = ebookZoomed ? 'Normal' : 'Perbesar';
-    }
-  }
-
-  function setEbookTocOpen(open, restoreFocus) {
-    if (!ebookTocPanel) return;
-    const next = Boolean(open) && !isDesktopEbookToc();
-    ebookTocPanel.classList.toggle('is-open', next);
-    if (ebookTocToggle) ebookTocToggle.setAttribute('aria-expanded', String(next));
-    if (next && ebookTocClose) {
-      ebookTocClose.focus();
-    } else if (!next && restoreFocus && ebookTocToggle) {
-      ebookTocToggle.focus();
     }
   }
 
@@ -766,30 +759,28 @@
     if (ebookCanvas) ebookCanvas.hidden = true;
     if (ebookGateNote) ebookGateNote.textContent = customNote || ebookDefaultGateNote;
     if (ebookGate) ebookGate.hidden = false;
-    if (ebookCounter) ebookCounter.textContent = `Batas Preview (${ebookPages.length} / ${ebookTotalPages} Hal.)`;
+    if (ebookCounter) ebookCounter.textContent = `Batas Preview (${ebookPages.length} / ${ebookTotalPages})`;
     if (ebookSectionLabel) ebookSectionLabel.textContent = 'Unduh PDF Lengkap';
-    if (ebookModalTitle) ebookModalTitle.textContent = `${ebookLockedCount} Halaman Lainnya Tersedia di PDF`;
+    if (ebookModalTitle) ebookModalTitle.textContent = `${ebookLockedCount} Halaman Lainnya di PDF`;
     if (ebookSelect) ebookSelect.value = 'gate';
-    if (ebookPrevBtn) ebookPrevBtn.disabled = ebookPages.length === 0;
-    if (ebookNextBtn) {
-      ebookNextBtn.disabled = true;
-      ebookNextBtn.setAttribute('aria-label', 'Akhir preview');
-    }
-    if (ebookNextLabel) ebookNextLabel.textContent = 'Berikutnya';
+    syncEbookNavButtons(ebookPages.length === 0, true, 'Akhir preview');
     ebookTocItems.forEach((btn) => btn.removeAttribute('aria-current'));
+    if (ebookTocGateBtn) {
+      ebookTocGateBtn.setAttribute('aria-current', 'page');
+      ebookTocGateBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
 
   function renderEbookPage(index, isRetry) {
     if (!ebookPages.length) {
       ebookOnGate = false;
       if (ebookGate) ebookGate.hidden = true;
-    if (ebookStage) ebookStage.classList.remove('is-gate');
+      if (ebookStage) ebookStage.classList.remove('is-gate');
       if (ebookEmpty) ebookEmpty.hidden = false;
       if (ebookLoading) ebookLoading.hidden = true;
       if (ebookError) ebookError.hidden = true;
       if (ebookCanvas) ebookCanvas.hidden = true;
-      if (ebookPrevBtn) ebookPrevBtn.disabled = true;
-      if (ebookNextBtn) ebookNextBtn.disabled = true;
+      syncEbookNavButtons(true, true, 'Akhir preview');
       if (ebookZoomBtn) ebookZoomBtn.disabled = true;
       return;
     }
@@ -809,26 +800,21 @@
     if (ebookCanvas) ebookCanvas.hidden = false;
     if (ebookZoomBtn) ebookZoomBtn.disabled = false;
     if (ebookCounter) ebookCounter.textContent = `Preview ${pageNum} / ${total}`;
-    if (ebookSectionLabel) ebookSectionLabel.textContent = `Hal. Buku ${bookNum} · ${page.section || page.label || ''}`;
+    if (ebookSectionLabel) ebookSectionLabel.textContent = `Hal. Buku ${bookNum}`;
     if (ebookModalTitle) ebookModalTitle.textContent = page.title || `Halaman ${bookNum}`;
     if (ebookSelect) ebookSelect.value = String(ebookIdx);
-    if (ebookPrevBtn) ebookPrevBtn.disabled = ebookIdx === 0;
-    if (ebookNextBtn) {
-      ebookNextBtn.disabled = false;
-      ebookNextBtn.setAttribute(
-        'aria-label',
-        isLastPreview ? `Lihat ${ebookLockedCount} halaman lainnya di PDF lengkap` : 'Halaman preview berikutnya'
-      );
-    }
-    if (ebookNextLabel) ebookNextLabel.textContent = isLastPreview ? 'Unduh Semua' : 'Berikutnya';
+    syncEbookNavButtons(
+      ebookIdx === 0,
+      false,
+      isLastPreview ? `Lihat ${ebookLockedCount} halaman lainnya di PDF lengkap` : 'Halaman preview berikutnya'
+    );
 
+    if (ebookTocGateBtn) ebookTocGateBtn.removeAttribute('aria-current');
     ebookTocItems.forEach((btn) => {
       const active = Number(btn.getAttribute('data-ebook-go')) === ebookIdx;
       if (active) {
         btn.setAttribute('aria-current', 'page');
-        if (isDesktopEbookToc() || (ebookTocPanel && ebookTocPanel.classList.contains('is-open'))) {
-          btn.scrollIntoView({ block: 'nearest' });
-        }
+        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       } else {
         btn.removeAttribute('aria-current');
       }
@@ -909,7 +895,6 @@
     if (!ebookModal) return;
     lastTriggerEl = triggerEl || document.activeElement;
     setEbookZoom(false);
-    setEbookTocOpen(false, false);
     ebookModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     renderEbookPage(pageIndex, false);
@@ -920,7 +905,6 @@
     if (!ebookModal) return;
     lastTriggerEl = triggerEl || document.activeElement;
     setEbookZoom(false);
-    setEbookTocOpen(false, false);
     ebookModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     renderEbookGate(customNote);
@@ -929,7 +913,6 @@
 
   function closeEbookModal() {
     if (!ebookModal) return;
-    setEbookTocOpen(false, false);
     setEbookZoom(false);
     ebookModal.setAttribute('aria-hidden', 'true');
     if (!hasAnyOverlayOpen()) document.body.style.overflow = '';
@@ -988,14 +971,11 @@
     });
     if (ebookPrevBtn) ebookPrevBtn.addEventListener('click', stepEbookPrev);
     if (ebookNextBtn) ebookNextBtn.addEventListener('click', stepEbookNext);
+    if (ebookPrevSide) ebookPrevSide.addEventListener('click', stepEbookPrev);
+    if (ebookNextSide) ebookNextSide.addEventListener('click', stepEbookNext);
     if (ebookRetryBtn) ebookRetryBtn.addEventListener('click', () => renderEbookPage(ebookIdx, true));
     if (ebookGateBack) ebookGateBack.addEventListener('click', () => renderEbookPage(ebookLastPreviewIdx, false));
-    if (ebookTocGateBtn) {
-      ebookTocGateBtn.addEventListener('click', () => {
-        renderEbookGate();
-        if (!isDesktopEbookToc()) setEbookTocOpen(false, false);
-      });
-    }
+    if (ebookTocGateBtn) ebookTocGateBtn.addEventListener('click', () => renderEbookGate());
     if (ebookSelect) {
       ebookSelect.addEventListener('change', () => {
         if (ebookSelect.value === 'gate') renderEbookGate();
@@ -1003,17 +983,9 @@
       });
     }
     if (ebookZoomBtn) ebookZoomBtn.addEventListener('click', () => setEbookZoom(!ebookZoomed));
-    if (ebookTocToggle) {
-      ebookTocToggle.addEventListener('click', () => {
-        const isOpen = ebookTocPanel && ebookTocPanel.classList.contains('is-open');
-        setEbookTocOpen(!isOpen, true);
-      });
-    }
-    if (ebookTocClose) ebookTocClose.addEventListener('click', () => setEbookTocOpen(false, true));
     ebookTocItems.forEach((btn) => {
       btn.addEventListener('click', () => {
         renderEbookPage(Number(btn.getAttribute('data-ebook-go') || 0), false);
-        if (!isDesktopEbookToc()) setEbookTocOpen(false, false);
       });
     });
 
@@ -1055,11 +1027,7 @@
 
     if (e.key === 'Escape') {
       if (ebookOpen) {
-        if (!isDesktopEbookToc() && ebookTocPanel && ebookTocPanel.classList.contains('is-open')) {
-          setEbookTocOpen(false, true);
-        } else {
-          closeEbookModal();
-        }
+        closeEbookModal();
       } else if (lightbox && lightbox.getAttribute('aria-hidden') === 'false') {
         closeLightbox();
       } else if (programModal && programModal.getAttribute('aria-hidden') === 'false') {
